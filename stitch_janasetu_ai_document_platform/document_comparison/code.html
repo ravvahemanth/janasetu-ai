@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Comparison — Janasetu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#061542',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E2B58',
+        'light-on-primary-container': '#8793C7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#0E0062',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#1D009D',
+        'light-on-tertiary-container': '#8C87FF',
+        'light-error': '#BF0715',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006A63',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#72F7EA',
+        'light-on-success-container': '#00201D',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E1EC',
+        'light-on-surface-variant': '#45464F',
+        'light-outline': '#767680',
+        'light-outline-variant': '#C6C5D0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B8C4FB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleDrawer(true)" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-outline-variant bg-light-surface text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+      <span class="font-title text-title-md text-light-primary">Compare Documents</span>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer" hidden class="lg:hidden fixed inset-0 z-40 flex">
+    <div class="fixed inset-0 bg-light-primary/40" onclick="toggleDrawer(false)"></div>
+    <aside class="relative w-[280px] max-w-[85vw] min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-4 z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-light-outline-variant">
+          <a href="../landing-page/LandingPage.html" class="font-title text-title-md text-light-primary">Janasetu AI</a>
+          <button type="button" onclick="toggleDrawer(false)" aria-label="Close menu" class="w-10 h-10 inline-flex items-center justify-center rounded text-light-on-surface-variant"><span class="material-symbols-outlined text-[20px]">close</span></button>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+          <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+          <a href="../voice-assistant/VoiceAssistant.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+          <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+          <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+          <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+          <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+          <a href="../document-comparison/DocumentComparison.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        </nav>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Desktop Persistent Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-[260px] lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-6">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-3 px-2 py-1">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 16C4 11.5817 7.58172 8 12 8C16.4183 8 20 11.5817 20 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M8 16C8 13.7909 9.79086 12 12 12C14.2091 12 16 13.7909 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="12" cy="16.5" r="1.75" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-primary leading-tight">Janasetu AI</span>
+          <span class="text-label-sm text-light-on-surface-variant">Every Voice Heard</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-col gap-1" aria-label="Sidebar Navigation">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+        <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+        <a href="../voice-assistant/VoiceAssistant.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+        <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+        <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+        <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+        <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+        <a href="../document-comparison/DocumentComparison.html" aria-current="page" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+      </nav>
+    </div>
+
+    <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-1.5">
+      <span class="text-label-sm text-light-on-surface-variant">Comparing</span>
+      <span class="text-label-md text-light-on-surface">2025 vs 2026 Notices</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8 max-w-[1080px] flex flex-col gap-6">
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface">Compare Two Government Documents</h1>
+        <p class="text-body-md text-light-on-surface-variant mt-1">Automatically highlights every changed date, benefit amount, and eligibility rule.</p>
+      </div>
+      <a href="../document-upload/DocumentUpload.html" class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary text-label-md self-start">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swap_horiz</span>
+        <span>Choose Different Files</span>
+      </a>
+    </header>
+
+    <!-- Document Pair Header Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4">
+        <span class="text-label-sm text-light-on-surface-variant">Document A (Previous Year)</span>
+        <h2 class="font-title text-title-lg text-light-on-surface mt-0.5">Post-Matric Scholarship 2025 (GO-MS-118)</h2>
+      </div>
+      <div class="bg-light-surface-container-lowest border border-light-secondary rounded-md p-4">
+        <span class="text-label-sm text-light-secondary">Document B (New Notice)</span>
+        <h2 class="font-title text-title-lg text-light-on-surface mt-0.5">Post-Matric Scholarship 2026 (GO-MS-412)</h2>
+      </div>
+    </section>
+
+    <!-- Highlighted Differences Table -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+      <div class="p-4 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-light-on-surface">4 Key Changes Found</h2>
+        <span class="px-3 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container text-label-sm">2 Benefits Improved · 2 Rules Stricter</span>
+      </div>
+
+      <div class="divide-y divide-light-outline-variant">
+        <!-- Diff 1: Amount -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-3">
+            <span class="text-label-lg text-light-primary">Annual Benefit Amount</span>
+          </div>
+          <div class="md:col-span-4 bg-light-surface-container-low rounded p-3">
+            <span class="text-label-sm text-light-on-surface-variant block">2025 Notice</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">₹10,000 / year</span>
+          </div>
+          <div class="md:col-span-5 bg-light-success-container rounded p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-label-sm text-light-on-success-container block">2026 Notice (Increased)</span>
+              <span class="font-mono text-mono-md text-light-on-success-container font-semibold tabular-nums">₹12,000 / year (+₹2,000)</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-success-container text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+        </div>
+
+        <!-- Diff 2: Income Limit -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-3">
+            <span class="text-label-lg text-light-primary">Family Income Limit</span>
+          </div>
+          <div class="md:col-span-4 bg-light-surface-container-low rounded p-3">
+            <span class="text-label-sm text-light-on-surface-variant block">2025 Notice</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">₹2,00,000 / year</span>
+          </div>
+          <div class="md:col-span-5 bg-light-success-container rounded p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-label-sm text-light-on-success-container block">2026 Notice (Expanded)</span>
+              <span class="font-mono text-mono-md text-light-on-success-container font-semibold tabular-nums">₹2,50,000 / year</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-success-container text-[20px]" aria-hidden="true">check_circle</span>
+          </div>
+        </div>
+
+        <!-- Diff 3: Deadline -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-3">
+            <span class="text-label-lg text-light-primary">Application Deadline</span>
+          </div>
+          <div class="md:col-span-4 bg-light-surface-container-low rounded p-3">
+            <span class="text-label-sm text-light-on-surface-variant block">2025 Notice</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">15 Feb 2025</span>
+          </div>
+          <div class="md:col-span-5 bg-light-warning-container rounded p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-label-sm text-light-on-warning-container block">2026 Notice (Earlier!)</span>
+              <span class="font-mono text-mono-md text-light-on-warning-container font-semibold tabular-nums">31 Jan 2026 (15 days earlier)</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-warning-container text-[20px]" aria-hidden="true">schedule</span>
+          </div>
+        </div>
+
+        <!-- Diff 4: Biometric Rule -->
+        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-3">
+            <span class="text-label-lg text-light-primary">Verification Rule</span>
+          </div>
+          <div class="md:col-span-4 bg-light-surface-container-low rounded p-3">
+            <span class="text-label-sm text-light-on-surface-variant block">2025 Notice</span>
+            <span class="text-body-md text-light-on-surface">OTP verification only</span>
+          </div>
+          <div class="md:col-span-5 bg-light-error-container rounded p-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-label-sm text-light-on-error-container block">2026 Notice (New Rule)</span>
+              <span class="text-body-md text-light-on-error-container font-semibold">Biometric e-KYC at MeeSeva required</span>
+            </div>
+            <span class="material-symbols-outlined text-light-on-error-container text-[20px]" aria-hidden="true">fingerprint</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer) drawer.hidden = !open;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Janasetu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#061542',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E2B58',
+        'light-on-primary-container': '#8793C7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#0E0062',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#1D009D',
+        'light-on-tertiary-container': '#8C87FF',
+        'light-error': '#BF0715',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006A63',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#72F7EA',
+        'light-on-success-container': '#00201D',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E1EC',
+        'light-on-surface-variant': '#45464F',
+        'light-outline': '#767680',
+        'light-outline-variant': '#C6C5D0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B8C4FB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleDrawer(true)" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-outline-variant bg-light-surface text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+      <span class="font-title text-title-md text-light-primary">Settings</span>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer" hidden class="lg:hidden fixed inset-0 z-40 flex">
+    <div class="fixed inset-0 bg-light-primary/40" onclick="toggleDrawer(false)"></div>
+    <aside class="relative w-[280px] max-w-[85vw] min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-4 z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-light-outline-variant">
+          <a href="../landing-page/LandingPage.html" class="font-title text-title-md text-light-primary">Janasetu AI</a>
+          <button type="button" onclick="toggleDrawer(false)" aria-label="Close menu" class="w-10 h-10 inline-flex items-center justify-center rounded text-light-on-surface-variant"><span class="material-symbols-outlined text-[20px]">close</span></button>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+          <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+          <a href="../voice-assistant/VoiceAssistant.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+          <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+          <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+          <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+          <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+          <a href="../document-comparison/DocumentComparison.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        </nav>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Desktop Persistent Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-[260px] lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-6">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-3 px-2 py-1">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 16C4 11.5817 7.58172 8 12 8C16.4183 8 20 11.5817 20 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M8 16C8 13.7909 9.79086 12 12 12C14.2091 12 16 13.7909 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="12" cy="16.5" r="1.75" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-primary leading-tight">Janasetu AI</span>
+          <span class="text-label-sm text-light-on-surface-variant">Every Voice Heard</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-col gap-1" aria-label="Sidebar Navigation">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+        <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+        <a href="../voice-assistant/VoiceAssistant.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+        <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+        <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+        <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+        <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+        <a href="../document-comparison/DocumentComparison.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+        <a href="../settings/Settings.html" aria-current="page" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+      </nav>
+    </div>
+
+    <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-1.5">
+      <span class="text-label-sm text-light-on-surface-variant">Account</span>
+      <span class="text-label-md text-light-on-surface">Lakshmi Devi</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8 max-w-[840px] flex flex-col gap-6">
+    <header>
+      <h1 class="font-headline text-headline-lg text-light-on-surface">Settings &amp; Accessibility</h1>
+      <p class="text-body-md text-light-on-surface-variant mt-1">Customize your language, voice speaker, text size, and document privacy.</p>
+    </header>
+
+    <!-- Language & Voice Preferences -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Language &amp; Voice</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-light-on-surface">Preferred Language</span>
+          <select class="min-h-[44px] rounded border border-light-outline-variant bg-light-surface px-3.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option selected>Telugu (తెలుగు)</option>
+            <option>Hindi (हिन्दी)</option>
+            <option>English (Simple)</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-light-on-surface">Voice Speaker</span>
+          <select class="min-h-[44px] rounded border border-light-outline-variant bg-light-surface px-3.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option selected>Female Voice (Ananya · Clear)</option>
+            <option>Male Voice (Ravi · Calm)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Accessibility & Font Size -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Accessibility &amp; Font Size</h2>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-label-md text-light-on-surface">Reading Text Size</span>
+        <div class="inline-flex items-center gap-2" role="group" aria-label="Font Size">
+          <button type="button" onclick="setFontSize(&#39;Standard&#39;, this)" class="font-btn min-h-[44px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface text-label-md text-light-on-surface">Standard</button>
+          <button type="button" onclick="setFontSize(&#39;Large&#39;, this)" class="font-btn min-h-[44px] px-4 py-2 rounded bg-light-primary text-light-on-primary text-label-md">Large (Recommended)</button>
+          <button type="button" onclick="setFontSize(&#39;Extra Large&#39;, this)" class="font-btn min-h-[44px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface text-label-md text-light-on-surface">Extra Large</button>
+        </div>
+      </div>
+
+      <label class="flex items-center justify-between gap-4 pt-2 border-t border-light-outline-variant cursor-pointer">
+        <div>
+          <span class="font-title text-title-md text-light-on-surface block">Auto-play Voice Summary</span>
+          <span class="text-body-md text-light-on-surface-variant">Automatically start reading aloud when a document finishes scanning.</span>
+        </div>
+        <input type="checkbox" checked class="w-5 h-5 rounded border-light-outline-variant text-light-secondary focus:ring-light-secondary">
+      </label>
+    </section>
+
+    <!-- Privacy & Session Management -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Privacy &amp; Session Management</h2>
+
+      <label class="flex items-center justify-between gap-4 cursor-pointer">
+        <div>
+          <span class="font-title text-title-md text-light-on-surface block">Auto-delete Documents After 30 Days</span>
+          <span class="text-body-md text-light-on-surface-variant">Removes uploaded PDFs and photos automatically for shared kiosk or family devices.</span>
+        </div>
+        <input type="checkbox" checked class="w-5 h-5 rounded border-light-outline-variant text-light-secondary focus:ring-light-secondary">
+      </label>
+
+      <div class="pt-4 border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="font-title text-title-md text-light-on-surface block">Active Device Session</span>
+          <span class="text-body-md text-light-on-surface-variant">Signed in as Lakshmi Devi · Araku Valley</span>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="clearSession()" class="min-h-[44px] px-4 py-2 rounded border border-light-error text-light-error text-label-md hover:bg-light-error-container">
+            Clear All Documents &amp; Sign Out
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer) drawer.hidden = !open;
+    }
+    function setFontSize(size, btn) {
+      document.querySelectorAll('.font-btn').forEach(b => {
+        b.className = 'font-btn min-h-[44px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface text-label-md text-light-on-surface';
+      });
+      btn.className = 'font-btn min-h-[44px] px-4 py-2 rounded bg-light-primary text-light-on-primary text-label-md';
+    }
+    function clearSession() {
+      window.location.href = '../landing-page/LandingPage.html';
+    }
+  </script>
+
+
+</body></html>

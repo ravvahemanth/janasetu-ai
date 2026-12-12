@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice AI Assistant — Janasetu AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#061542',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E2B58',
+        'light-on-primary-container': '#8793C7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#0E0062',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#1D009D',
+        'light-on-tertiary-container': '#8C87FF',
+        'light-error': '#BF0715',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006A63',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#72F7EA',
+        'light-on-success-container': '#00201D',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E1EC',
+        'light-on-surface-variant': '#45464F',
+        'light-outline': '#767680',
+        'light-outline-variant': '#C6C5D0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B8C4FB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleDrawer(true)" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-outline-variant bg-light-surface text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+      <span class="font-title text-title-md text-light-primary">Voice Assistant</span>
+    </div>
+    <a href="../ask-ai/AskAi.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-label-sm text-light-primary">
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">forum</span>
+      <span>Ask AI</span>
+    </a>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer" hidden class="lg:hidden fixed inset-0 z-40 flex">
+    <div class="fixed inset-0 bg-light-primary/40" onclick="toggleDrawer(false)"></div>
+    <aside class="relative w-[280px] max-w-[85vw] min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-4 z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-light-outline-variant">
+          <a href="../landing-page/LandingPage.html" class="font-title text-title-md text-light-primary">Janasetu AI</a>
+          <button type="button" onclick="toggleDrawer(false)" aria-label="Close menu" class="w-10 h-10 inline-flex items-center justify-center rounded text-light-on-surface-variant"><span class="material-symbols-outlined text-[20px]">close</span></button>
+        </div>
+        <nav class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+          <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+          <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+          <a href="../voice-assistant/VoiceAssistant.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+          <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+          <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+          <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+          <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+          <a href="../document-comparison/DocumentComparison.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant text-label-md"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        </nav>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Desktop Persistent Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-[260px] lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-6">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-3 px-2 py-1">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 16C4 11.5817 7.58172 8 12 8C16.4183 8 20 11.5817 20 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M8 16C8 13.7909 9.79086 12 12 12C14.2091 12 16 13.7909 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="12" cy="16.5" r="1.75" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-primary leading-tight">Janasetu AI</span>
+          <span class="text-label-sm text-light-on-surface-variant">Every Voice Heard</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-col gap-1" aria-label="Sidebar Navigation">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../document-upload/DocumentUpload.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">upload_file</span><span>Upload Document</span></a>
+        <a href="../document-workspace/DocumentWorkspace.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">description</span><span>Document Workspace</span></a>
+        <a href="../voice-assistant/VoiceAssistant.html" aria-current="page" class="flex items-center gap-3 min-h-[44px] px-3 rounded bg-light-primary text-light-on-primary text-label-lg"><span class="material-symbols-outlined text-[20px]">graphic_eq</span><span>Voice Assistant</span></a>
+        <a href="../ask-ai/AskAi.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">forum</span><span>Ask AI</span></a>
+        <a href="../eligibility-checker/EligibilityChecker.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Eligibility Checker</span></a>
+        <a href="../action-planner/ActionPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Action Planner</span></a>
+        <a href="../risk-analysis/RiskAnalysis.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">gpp_maybe</span><span>Risk Analysis</span></a>
+        <a href="../document-comparison/DocumentComparison.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">compare</span><span>Compare Docs</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-label-md"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+      </nav>
+    </div>
+
+    <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-1.5">
+      <span class="text-label-sm text-light-on-surface-variant">Active Document</span>
+      <span class="text-label-md text-light-on-surface">Post-Matric Scholarship 2026</span>
+      <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">GO-MS-412</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8 max-w-[1040px] flex flex-col gap-6">
+    <!-- Header & Voice/Language Controls -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-lg text-light-on-surface">Voice AI Assistant</h1>
+        <p class="text-body-md text-light-on-surface-variant mt-1">Listen to your document explained aloud. Interrupt anytime to ask a question by voice.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Language Toggle -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant" role="group" aria-label="Voice Language">
+          <button type="button" onclick="selectVoiceLang(&#39;te&#39;)" id="vlang-te" class="min-h-[36px] px-3 rounded text-label-md bg-light-primary text-light-on-primary">తెలుగు</button>
+          <button type="button" onclick="selectVoiceLang(&#39;hi&#39;)" id="vlang-hi" class="min-h-[36px] px-3 rounded text-label-md text-light-on-surface-variant">हिन्दी</button>
+          <button type="button" onclick="selectVoiceLang(&#39;en&#39;)" id="vlang-en" class="min-h-[36px] px-3 rounded text-label-md text-light-on-surface-variant">English</button>
+        </div>
+        <!-- Speaker Gender Toggle -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant" role="group" aria-label="Speaker Voice">
+          <button type="button" onclick="selectSpeaker(&#39;female&#39;)" id="spk-female" class="min-h-[36px] px-3 rounded text-label-md bg-light-secondary text-light-on-secondary">Female Voice</button>
+          <button type="button" onclick="selectSpeaker(&#39;male&#39;)" id="spk-male" class="min-h-[36px] px-3 rounded text-label-md text-light-on-surface-variant">Male Voice</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Voice Player Card -->
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 md:p-8 flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light-outline-variant pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">record_voice_over</span>
+          </span>
+          <div>
+            <h2 class="font-title text-title-lg text-light-on-surface">Post-Matric Scholarship 2026</h2>
+            <p id="voice-status-text" class="text-label-sm text-light-secondary">Speaking in Telugu · Female Speaker (Ananya)</p>
+          </div>
+        </div>
+        <span id="time-progress" class="font-mono text-mono-md text-light-on-surface tabular-nums">00:42 / 01:40</span>
+      </div>
+
+      <!-- Audio Waveform Visualizer -->
+      <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-center gap-1.5 h-20" aria-label="Audio waveform">
+          <span class="w-2 h-6 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-12 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-16 rounded-full bg-light-primary"></span>
+          <span class="w-2 h-10 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-14 rounded-full bg-light-primary"></span>
+          <span class="w-2 h-8 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-16 rounded-full bg-light-primary"></span>
+          <span class="w-2 h-12 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-6 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-14 rounded-full bg-light-primary"></span>
+          <span class="w-2 h-10 rounded-full bg-light-secondary"></span>
+          <span class="w-2 h-16 rounded-full bg-light-primary"></span>
+          <span class="w-2 h-8 rounded-full bg-light-outline-variant"></span>
+          <span class="w-2 h-12 rounded-full bg-light-outline-variant"></span>
+          <span class="w-2 h-6 rounded-full bg-light-outline-variant"></span>
+          <span class="w-2 h-10 rounded-full bg-light-outline-variant"></span>
+          <span class="w-2 h-8 rounded-full bg-light-outline-variant"></span>
+          <span class="w-2 h-6 rounded-full bg-light-outline-variant"></span>
+        </div>
+
+        <!-- Speaking Progress Bar -->
+        <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+          <div id="audio-bar" class="h-full w-[42%] bg-light-secondary rounded-full"></div>
+        </div>
+
+        <!-- Live Spoken Transcript -->
+        <p id="spoken-caption" class="text-body-lg text-light-on-surface text-center max-w-prose mx-auto">
+          “మీ కుటుంబ వార్షిక ఆదాయం ₹2,50,000 లోపు ఉంటే, మీరు 31 జనవరి 2026 లోపు దరఖాస్తు చేసుకోవచ్చు.”
+        </p>
+      </div>
+
+      <!-- Large Accessible Playback Controls -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <button type="button" onclick="setPlayback(&#39;playing&#39;)" id="btn-play" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded bg-light-secondary text-light-on-secondary text-label-lg hover:opacity-95">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
+          <span>Play / Resume</span>
+        </button>
+        <button type="button" onclick="setPlayback(&#39;paused&#39;)" id="btn-pause" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface text-label-lg hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">pause</span>
+          <span>Pause</span>
+        </button>
+        <button type="button" onclick="setPlayback(&#39;stopped&#39;)" id="btn-stop" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error text-label-lg hover:bg-light-error-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">stop</span>
+          <span>Stop</span>
+        </button>
+        <button type="button" onclick="continueNarration()" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-4 py-3 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">skip_next</span>
+          <span>Continue Narration</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Interrupt and Ask (Microphone Interaction) -->
+    <section class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-start gap-4">
+        <button type="button" onclick="toggleMic()" id="mic-btn" class="w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0 hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">mic</span>
+        </button>
+        <div>
+          <h2 class="font-title text-title-lg text-light-on-surface">Interrupt &amp; Ask a Question</h2>
+          <p id="mic-status" class="text-body-md text-light-on-surface-variant mt-1">Tap the microphone anytime while listening. Ask in Telugu, Hindi, or English—narration pauses automatically.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a href="../ask-ai/AskAi.html" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary text-label-md hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+          <span>Open Full Q&amp;A Chat</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentLang = 'te';
+    let currentSpeaker = 'female';
+    const captions = {
+      te: '“మీ కుటుంబ వార్షిక ఆదాయం ₹2,50,000 లోపు ఉంటే, మీరు 31 జనవరి 2026 లోపు దరఖాస్తు చేసుకోవచ్చు.”',
+      hi: '“यदि आपके परिवार की वार्षिक आय ₹2,50,000 से कम है, तो आप 31 जनवरी 2026 से पहले आवेदन कर सकते हैं।”',
+      en: '“If your annual family income is below ₹2,50,000, you can apply before 31 January 2026.”'
+    };
+    function updateStatus() {
+      const langNames = { te: 'Telugu', hi: 'Hindi', en: 'English' };
+      const spkNames = { female: 'Female Speaker (Ananya)', male: 'Male Speaker (Ravi)' };
+      document.getElementById('voice-status-text').textContent = 'Speaking in ' + langNames[currentLang] + ' · ' + spkNames[currentSpeaker];
+      document.getElementById('spoken-caption').textContent = captions[currentLang];
+    }
+    function selectVoiceLang(lang) {
+      currentLang = lang;
+      ['te', 'hi', 'en'].forEach(l => {
+        document.getElementById('vlang-' + l).className = l === lang
+          ? 'min-h-[36px] px-3 rounded text-label-md bg-light-primary text-light-on-primary'
+          : 'min-h-[36px] px-3 rounded text-label-md text-light-on-surface-variant';
+      });
+      updateStatus();
+    }
+    function selectSpeaker(spk) {
+      currentSpeaker = spk;
+      ['female', 'male'].forEach(s => {
+        document.getElementById('spk-' + s).className = s === spk
+          ? 'min-h-[36px] px-3 rounded text-label-md bg-light-secondary text-light-on-secondary'
+          : 'min-h-[36px] px-3 rounded text-label-md text-light-on-surface-variant';
+      });
+      updateStatus();
+    }
+    function setPlayback(state) {
+      if (state === 'stopped') {
+        document.getElementById('audio-bar').style.width = '0%';
+        document.getElementById('time-progress').textContent = '00:00 / 01:40';
+      } else if (state === 'playing') {
+        document.getElementById('audio-bar').style.width = '42%';
+        document.getElementById('time-progress').textContent = '00:42 / 01:40';
+      }
+    }
+    function continueNarration() {
+      document.getElementById('audio-bar').style.width = '68%';
+      document.getElementById('time-progress').textContent = '01:08 / 01:40';
+    }
+    let micActive = false;
+    function toggleMic() {
+      micActive = !micActive;
+      const btn = document.getElementById('mic-btn');
+      const status = document.getElementById('mic-status');
+      if (micActive) {
+        btn.className = 'w-16 h-16 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0';
+        status.textContent = 'Listening... Speak your question now (narration paused at 00:42).';
+      } else {
+        btn.className = 'w-16 h-16 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0';
+        status.textContent = 'Tap the microphone anytime while listening. Ask in Telugu, Hindi, or English—narration pauses automatically.';
+      }
+    }
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer) drawer.hidden = !open;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-sand-50 text-navy-900;
+  }
+
+  /* High contrast accessibility mode */
+  .high-contrast {
+    filter: contrast(1.12);
+  }
+  .high-contrast .bg-sand-50 {
+    background-color: #FFFFFF;
+  }
+  .high-contrast .text-slate-500,
+  .high-contrast .text-slate-600 {
+    color: #0F172A;
+  }
+
+  /* Simple mode accessibility scaling */
+  .simple-mode {
+    font-size: 1.08rem;
+  }
+  .simple-mode button,
+  .simple-mode a {
+    min-height: 44px;
+  }
+}
+
+@layer utilities {
+  .glass-header {
+    background: rgba(250, 249, 246, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Gentle pulsing waveform for voice assistant */
+@keyframes voicePulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.voice-bar {
+  animation: voicePulse 1s ease-in-out infinite;
+}
+.voice-bar:nth-child(2) { animation-delay: 0.15s; }
+.voice-bar:nth-child(3) { animation-delay: 0.3s; }
+.voice-bar:nth-child(4) { animation-delay: 0.45s; }
+.voice-bar:nth-child(5) { animation-delay: 0.2s; }
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.32);
+}
