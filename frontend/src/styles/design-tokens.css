@@ -1,60 +1,111 @@
 /**
- * Janasetu AI — Canonical Google Stitch Design Tokens
- * Source: stitch_janasetu_ai_document_platform/janasetu_ai_design_system.md
+ * Janasetu AI — Centralized Light & Dark Theme Design Tokens
+ * Single source of truth for CSS variables across the entire app.
  */
 :root {
-  --js-primary: #061542;
-  --js-on-primary: #FFFFFF;
-  --js-primary-container: #1E2B58;
-  --js-on-primary-container: #8793C7;
+  /* Canonical semantic tokens — Light Mode (Stitch Design System) */
+  --app-background: #F8F9FF;
+  --surface-primary: #FFFFFF;
+  --surface-secondary: #EFF4FF;
+  --surface-elevated: #E5EEFF;
+  --surface-highest: #D3E4FE;
 
-  --js-secondary: #006A63;
-  --js-on-secondary: #FFFFFF;
-  --js-secondary-container: #99EFE5;
-  --js-on-secondary-container: #006F67;
+  --text-primary: #0B1C30;
+  --text-secondary: #45464F;
+  --text-muted: #5C6270;
+  --disabled-text: #8C92A0;
 
-  --js-tertiary: #0E0062;
-  --js-on-tertiary: #FFFFFF;
-  --js-tertiary-container: #1D009D;
-  --js-on-tertiary-container: #8C87FF;
+  --brand-primary: #061542;
+  --brand-primary-container: #1E2B58;
+  --brand-secondary: #006A63;
+  --brand-secondary-highlight: #005650;
+  --brand-secondary-tint: #99EFE5;
 
-  --js-error: #BF0715;
-  --js-on-error: #FFFFFF;
-  --js-error-container: #FFDAD6;
-  --js-on-error-container: #93000B;
+  --border-default: #C6C5D0;
+  --border-subtle: #DCE3EE;
 
-  --js-warning: #904D00;
-  --js-on-warning: #FFFFFF;
-  --js-warning-container: #FFDCC3;
-  --js-on-warning-container: #2F1500;
+  --status-success: #006A63;
+  --status-success-bg: #CCF1EC;
+  --status-warning: #904D00;
+  --status-warning-bg: #FFDCC3;
+  --status-error: #BF0715;
+  --status-error-bg: #FFDAD6;
+  --status-info: #1E3A8A;
+  --status-info-bg: #E5EEFF;
 
-  --js-success: #006A63;
-  --js-on-success: #FFFFFF;
-  --js-success-container: #72F7EA;
-  --js-on-success-container: #00201D;
+  --input-background: #FFFFFF;
+  --hover-background: #EFF4FF;
 
-  --js-background: #F8F9FF;
-  --js-on-background: #0B1C30;
-  --js-surface: #F8F9FF;
-  --js-surface-dim: #CBDBF5;
-  --js-surface-lowest: #FFFFFF;
-  --js-surface-low: #EFF4FF;
-  --js-surface-container: #E5EEFF;
-  --js-surface-high: #DCE9FF;
-  --js-surface-highest: #D3E4FE;
-  --js-on-surface: #0B1C30;
-  --js-surface-variant: #E2E1EC;
-  --js-on-surface-variant: #45464F;
-
-  --js-outline: #767680;
-  --js-outline-variant: #C6C5D0;
-  --js-inverse-surface: #213145;
-  --js-inverse-on-surface: #EAF1FF;
-  --js-inverse-primary: #B8C4FB;
-
+  /* Backward-compatible Stitch aliases */
+  --js-primary: var(--brand-primary);
+  --js-surface: var(--app-background);
   --js-font-display: 'Alata', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
   --js-font-body: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
   --js-font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Canonical semantic tokens — Dark Mode (WCAG AA validated) */
+  --app-background: #0B1220;
+  --sidebar-background: #111C30;
+  --surface-primary: #16243A;
+  --surface-secondary: #1C2B42;
+  --surface-elevated: #22334C;
+  --surface-highest: #2A3E5B;
+
+  --text-primary: #F1F5FC;
+  --text-secondary: #C3D0E2;
+  --text-muted: #A3B2C7;
+  --disabled-text: #8C9EB5;
+  --disabled-bg: #1A283D;
+
+  --brand-primary: #93B4E8;
+  --brand-primary-container: #22334C;
+  --brand-secondary: #20C7B5;
+  --brand-secondary-highlight: #36D9C7;
+  --brand-secondary-ink: #071622;
+  --brand-secondary-tint: #13393D;
+
+  --border-default: #344761;
+  --border-subtle: #293B54;
+
+  --status-success: #45D9A6;
+  --status-success-bg: #122F33;
+  --status-success-border: #25686F;
+  --status-warning: #FFC36B;
+  --status-warning-bg: #352B1C;
+  --status-warning-border: #8F692F;
+  --status-warning-desc: #F1D3A1;
+  --status-error: #FF899B;
+  --status-error-bg: #351F2A;
+  --status-error-border: #9F3D52;
+  --status-error-desc: #F2B9C2;
+  --status-info: #B9D5F4;
+  --status-info-bg: #192D40;
+  --status-info-border: #36566C;
+  --status-info-desc: #D1DFEF;
+
+  /* Disclaimer banner — Dark Mode */
+  --disclaimer-bg: #30291F;
+  --disclaimer-border: #80602F;
+  --disclaimer-heading: #FFD18A;
+  --disclaimer-desc: #F3DDB7;
+
+  /* Fact vs. AI Interpretation — Dark Mode */
+  --fact-bg: #14263E;
+  --fact-border: #2F4C70;
+  --ai-bg: #122D33;
+  --ai-border: #22616A;
+
+  --input-background: #132035;
+  --hover-background: #243852;
+
+  --js-primary: var(--brand-primary);
+  --js-surface: var(--app-background);
+
+  color-scheme: dark;
 }
 
 .material-symbols-outlined {

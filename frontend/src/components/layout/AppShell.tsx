@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
+import { useThemeStore } from '../../stores/themeStore';
 import { BrandLogo } from '../common/BrandLogo';
 
 interface NavEntry {
@@ -13,6 +15,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const location = useLocation();
   const { currentDoc, selectedLanguage, languages, health, simpleMode, toggleSimpleMode } =
     useDocumentStore();
+  const { resolvedTheme, toggleTheme } = useThemeStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const activeLangObj = languages.find((l) => l.code === selectedLanguage);
@@ -49,7 +52,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   };
 
   const SidebarInner = (
-    <div className="flex flex-col justify-between h-full bg-light-surface-container-lowest border-r border-light-outline-variant p-4">
+    <div className="flex flex-col justify-between h-full sidebar-surface border-r border-light-outline-variant p-4">
       <div className="flex flex-col gap-5 min-h-0">
         <div className="flex items-center justify-between px-1">
           <Link to="/" onClick={() => setDrawerOpen(false)}>
@@ -92,25 +95,36 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </nav>
       </div>
 
-      {/* Bottom Selected Language & Status Card (exact Stitch sidebar pattern) */}
+      {/* Bottom Theme, Simple Mode & Selected Language Card */}
       <div className="flex flex-col gap-2.5 pt-3 shrink-0">
-        <button
-          type="button"
-          onClick={toggleSimpleMode}
-          className={`w-full flex items-center justify-between min-h-[44px] px-3 rounded-lg border text-[12px] font-semibold transition-colors ${
-            simpleMode
-              ? 'bg-light-primary text-light-on-primary border-light-primary'
-              : 'bg-light-surface border-light-outline-variant text-light-primary hover:bg-light-surface-container-low'
-          }`}
-        >
-          <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              accessibility_new
-            </span>
-            Simple Mode
-          </span>
-          <span className="font-mono text-[10px]">{simpleMode ? 'ON' : 'OFF'}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+            className="flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-[12px] font-semibold text-light-primary hover:bg-light-surface-container-low transition-colors"
+          >
+            {resolvedTheme === 'dark' ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Moon className="w-3.5 h-3.5" />
+            )}
+            <span>{resolvedTheme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSimpleMode}
+            className={`flex items-center justify-center gap-1.5 min-h-[40px] px-2.5 rounded-lg border text-[12px] font-semibold transition-colors ${
+              simpleMode
+                ? 'bg-light-primary text-light-on-primary border-light-primary'
+                : 'bg-light-surface border-light-outline-variant text-light-primary hover:bg-light-surface-container-low'
+            }`}
+          >
+            <span>Simple</span>
+            <span className="font-mono text-[10px]">{simpleMode ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
 
         <div className="bg-light-surface-container-low border border-light-outline-variant rounded-xl p-3.5 flex flex-col gap-2">
           <div className="flex items-center justify-between">
@@ -163,15 +177,29 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             Janasetu AI
           </Link>
         </div>
-        <Link
-          to="/settings"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-[12px] font-medium text-light-primary"
-        >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            translate
-          </span>
-          <span>{activeLangObj?.name || 'English'}</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-light-outline-variant bg-light-surface text-light-primary"
+          >
+            {resolvedTheme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
+          </button>
+          <Link
+            to="/settings"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-[12px] font-medium text-light-primary"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              translate
+            </span>
+            <span>{activeLangObj?.name || 'English'}</span>
+          </Link>
+        </div>
       </header>
 
       {/* Mobile Drawer Overlay */}

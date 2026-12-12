@@ -5,8 +5,11 @@ import {
   Eye,
   KeyRound,
   Loader2,
+  Monitor,
+  Moon,
   Play,
   Shield,
+  Sun,
   Trash2,
   AlertTriangle,
   Send,
@@ -14,6 +17,7 @@ import {
 } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { useDocumentStore } from '../stores/documentStore';
+import { useThemeStore, type ThemePreference } from '../stores/themeStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import type { GlossaryEntry } from '../types';
 
@@ -31,6 +35,12 @@ export const SettingsPage: React.FC = () => {
     clearSession,
     fetchHealth,
   } = useDocumentStore();
+
+  const {
+    theme,
+    resolvedTheme,
+    setTheme,
+  } = useThemeStore();
 
   const {
     capabilities,
@@ -299,8 +309,49 @@ export const SettingsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-6 space-y-4">
         <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
           <Eye className="w-5 h-5 text-teal-600" />
-          Accessibility & Language Preferences
+          Appearance, Accessibility &amp; Language Preferences
         </h2>
+
+        {/* Theme Selector (Light / Dark / System) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-sand-100">
+          <div>
+            <p className="font-semibold text-sm text-navy-900">Theme</p>
+            <p className="text-xs text-slate-500">
+              Currently showing <strong>{resolvedTheme === 'dark' ? 'Dark' : 'Light'}</strong> mode.
+            </p>
+          </div>
+          <div
+            className="inline-flex items-center gap-1.5 p-1 rounded-xl border border-light-outline-variant bg-light-surface-container-low"
+            role="group"
+            aria-label="Theme selection"
+          >
+            {(
+              [
+                { id: 'light', label: 'Light', icon: Sun },
+                { id: 'dark', label: 'Dark', icon: Moon },
+                { id: 'system', label: 'System', icon: Monitor },
+              ] as { id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }[]
+            ).map(({ id, label, icon: Icon }) => {
+              const active = theme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTheme(id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-light-primary text-white'
+                      : 'text-light-on-surface-variant hover:text-light-primary'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-sand-100">
           <div>

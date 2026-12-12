@@ -14,18 +14,21 @@ import { SettingsPage } from './pages/SettingsPage';
 import { UploadPage } from './pages/UploadPage';
 import { VoiceAssistantPage } from './pages/VoiceAssistantPage';
 import { useDocumentStore } from './stores/documentStore';
+import { useThemeStore } from './stores/themeStore';
 import { useVoiceStore } from './stores/voiceStore';
 
 export const App: React.FC = () => {
   const { simpleMode, highContrast, textScale, fetchHealth, fetchLanguages } =
     useDocumentStore();
   const { fetchCapabilities } = useVoiceStore();
+  const { initSystemListener } = useThemeStore();
 
   useEffect(() => {
     void fetchHealth();
     void fetchLanguages();
     void fetchCapabilities();
-  }, [fetchHealth, fetchLanguages, fetchCapabilities]);
+    return initSystemListener();
+  }, [fetchHealth, fetchLanguages, fetchCapabilities, initSystemListener]);
 
   const a11yClasses = [
     simpleMode ? 'simple-mode' : '',

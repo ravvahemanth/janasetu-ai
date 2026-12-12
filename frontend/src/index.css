@@ -7,31 +7,23 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
-    background-color: #F8F9FF;
-    color: #0B1C30;
+    font-family: var(--js-font-body);
+    background-color: var(--app-background);
+    color: var(--text-primary);
   }
 
   body {
-    @apply bg-surface text-on-surface;
+    background-color: var(--app-background);
+    color: var(--text-primary);
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Alata', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+    font-family: var(--js-font-display);
   }
 
   /* High contrast accessibility mode */
   .high-contrast {
     filter: contrast(1.12);
-  }
-  .high-contrast .bg-surface,
-  .high-contrast .bg-sand-50 {
-    background-color: #FFFFFF;
-  }
-  .high-contrast .text-on-surface-variant,
-  .high-contrast .text-slate-500,
-  .high-contrast .text-slate-600 {
-    color: #0B1C30;
   }
 
   /* Text scale accessibility settings */
@@ -51,6 +43,12 @@
     min-height: 44px;
   }
 
+  /* Visible keyboard focus across both themes */
+  :focus-visible {
+    outline: 2px solid var(--brand-secondary);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -61,17 +59,420 @@
   }
 }
 
-/* Crisp flat surface utilities (per Stitch design system — no glassmorphism) */
+/* Crisp flat surface utilities (Light & Dark unified via CSS variables) */
 .stitch-card {
-  background-color: #FFFFFF;
-  border: 1px solid #C6C5D0;
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-default);
   border-radius: 16px;
 }
 
 .stitch-inset {
-  background-color: #EFF4FF;
-  border: 1px solid #DCE9FF;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
+}
+
+/* =====================================================================
+   GLOBAL DARK MODE SEMANTIC MAPPING (Tailwind v3 class-based .dark)
+   Ensures all 11 screens & shared components share one cohesive palette.
+   Original PDF page preview <img> elements are explicitly NOT darkened.
+   ===================================================================== */
+.sidebar-surface {
+  background-color: #FFFFFF;
+}
+.dark .sidebar-surface {
+  background-color: var(--sidebar-background);
+}
+
+/* Dedicated semantic surfaces for Disclaimer, Severity Cards & Evidence */
+.disclaimer-banner {
+  background-color: #FFDCC3;
+  border-color: rgba(144, 77, 0, 0.35);
+  color: #2F1500;
+}
+.disclaimer-banner-heading {
+  color: #2F1500;
+}
+.disclaimer-banner-desc {
+  color: #4A2800;
+}
+.dark .disclaimer-banner {
+  background-color: var(--disclaimer-bg);
+  border-color: var(--disclaimer-border);
+  color: var(--disclaimer-desc);
+}
+.dark .disclaimer-banner-heading {
+  color: var(--disclaimer-heading);
+}
+.dark .disclaimer-banner-desc {
+  color: var(--disclaimer-desc);
+}
+
+.risk-summary-high {
+  background-color: #FFDAD6;
+  border-color: rgba(191, 7, 21, 0.45);
+}
+.risk-summary-high-title {
+  color: #93000B;
+}
+.risk-summary-high-desc {
+  color: #6B141A;
+}
+.dark .risk-summary-high {
+  background-color: var(--status-error-bg);
+  border-color: var(--status-error-border);
+}
+.dark .risk-summary-high-title {
+  color: var(--status-error);
+}
+.dark .risk-summary-high-desc {
+  color: var(--status-error-desc);
+}
+
+.risk-summary-medium {
+  background-color: #FFDCC3;
+  border-color: rgba(144, 77, 0, 0.45);
+}
+.risk-summary-medium-title {
+  color: #6E3B00;
+}
+.risk-summary-medium-desc {
+  color: #4A2800;
+}
+.dark .risk-summary-medium {
+  background-color: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+}
+.dark .risk-summary-medium-title {
+  color: var(--status-warning);
+}
+.dark .risk-summary-medium-desc {
+  color: var(--status-warning-desc);
+}
+
+.risk-summary-low {
+  background-color: #FFFFFF;
+  border-color: #C6C5D0;
+}
+.risk-summary-low-title {
+  color: #061542;
+}
+.risk-summary-low-desc {
+  color: #45464F;
+}
+.dark .risk-summary-low {
+  background-color: var(--status-info-bg);
+  border-color: var(--status-info-border);
+}
+.dark .risk-summary-low-title {
+  color: var(--status-info);
+}
+.dark .risk-summary-low-desc {
+  color: var(--status-info-desc);
+}
+
+.evidence-fact-box {
+  background-color: #EFF4FF;
+  border-color: #C6C5D0;
+}
+.dark .evidence-fact-box {
+  background-color: var(--fact-bg);
+  border-color: var(--fact-border);
+}
+
+.evidence-ai-box {
+  background-color: #FFFFFF;
+  border-color: #C6C5D0;
+}
+.dark .evidence-ai-box {
+  background-color: var(--ai-bg);
+  border-color: var(--ai-border);
+}
+
+.dark body,
+.dark .bg-surface,
+.dark .bg-sand-50,
+.dark .bg-light-surface,
+.dark .bg-light-background {
+  background-color: var(--app-background);
+  color: var(--text-primary);
+}
+
+/* Primary & Secondary surfaces */
+.dark .bg-white,
+.dark .bg-light-surface-container-lowest,
+.dark .bg-white\/95,
+.dark .bg-white\/90 {
+  background-color: var(--surface-primary);
+}
+
+.dark .bg-sand-100,
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-light-surface-container-low,
+.dark .bg-sand-50\/50,
+.dark .bg-sand-50\/60,
+.dark .bg-sand-50\/70,
+.dark .bg-sand-50\/80,
+.dark .bg-light-surface\/40,
+.dark .bg-light-surface-container-low\/70,
+.dark .bg-light-surface-container-low\/50 {
+  background-color: var(--surface-secondary);
+}
+
+.dark .bg-light-surface-container,
+.dark .bg-light-surface-container-high,
+.dark .bg-light-surface-container-highest,
+.dark .bg-slate-200 {
+  background-color: var(--surface-elevated);
+}
+
+/* Preserve authoritative dark navy brand hero/sidebar-active cards */
+.dark .bg-light-primary,
+.dark .bg-primary,
+.dark .bg-navy-900 {
+  background-color: #1E325D;
+  color: #F1F5FC;
+}
+.dark .bg-light-primary-container {
+  background-color: var(--surface-elevated);
+}
+.dark .text-light-on-primary {
+  color: #F1F5FC;
+}
+
+/* Teal accent CTA buttons — guaranteed dark ink for WCAG contrast */
+.dark .bg-light-secondary,
+.dark .bg-secondary,
+.dark .bg-teal-600,
+.dark .bg-emerald-600,
+.dark .bg-teal-500 {
+  background-color: var(--brand-secondary);
+  color: var(--brand-secondary-ink);
+}
+.dark .bg-light-secondary.text-white,
+.dark .bg-secondary.text-white,
+.dark .bg-teal-600.text-white,
+.dark .bg-emerald-600.text-white,
+.dark .bg-light-secondary.text-light-on-secondary,
+.dark .bg-secondary.text-light-on-secondary,
+.dark .bg-light-secondary .text-white,
+.dark .bg-secondary .text-white,
+.dark .bg-teal-600 .text-white,
+.dark .bg-emerald-600 .text-white {
+  color: var(--brand-secondary-ink);
+}
+.dark .bg-light-secondary:hover,
+.dark .bg-secondary:hover,
+.dark .hover\:bg-teal-700:hover,
+.dark .bg-teal-600:hover,
+.dark .bg-emerald-600:hover {
+  background-color: var(--brand-secondary-highlight);
+}
+.dark .bg-light-secondary\/10,
+.dark .bg-light-secondary\/20,
+.dark .bg-secondary-container\/50,
+.dark .bg-light-secondary-container\/60 {
+  background-color: var(--brand-secondary-tint);
+}
+.dark .bg-light-secondary\/20:hover {
+  background-color: #1A4C52;
+}
+.dark .border-light-secondary\/40 {
+  border-color: var(--status-success-border);
+}
+
+/* Text colors */
+.dark .text-light-on-surface,
+.dark .text-on-surface,
+.dark .text-navy-900,
+.dark .text-navy-950,
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: var(--text-primary);
+}
+
+.dark .text-light-primary,
+.dark .text-primary,
+.dark .text-navy-700,
+.dark .text-navy-800 {
+  color: #C8D9F5;
+}
+
+.dark .text-light-on-surface-variant,
+.dark .text-light-on-surface-variant\/80,
+.dark .text-on-surface-variant,
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: var(--text-secondary);
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-light-outline {
+  color: var(--text-muted);
+}
+
+.dark .text-light-secondary,
+.dark .text-secondary,
+.dark .text-teal-600,
+.dark .text-teal-700,
+.dark .text-teal-800,
+.dark .text-teal-900,
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: var(--brand-secondary-highlight);
+}
+
+/* Borders & Dividers */
+.dark .border-light-outline-variant,
+.dark .border-outline-variant,
+.dark .border-sand-200,
+.dark .border-sand-100,
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-light-surface-container-high,
+.dark .border-light-outline-variant\/70,
+.dark .border-light-outline-variant\/60,
+.dark .border-light-outline-variant\/50,
+.dark .border-light-primary\/60,
+.dark .border-sand-200\/80,
+.dark .divide-light-outline-variant > :not([hidden]) ~ :not([hidden]),
+.dark .divide-sand-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-default);
+}
+
+/* Status Tints & Accessible Contrast (all opacity variants covered) */
+.dark .bg-light-success-container,
+.dark .bg-light-secondary-container,
+.dark .bg-emerald-50,
+.dark .bg-emerald-100,
+.dark .bg-teal-50,
+.dark .bg-teal-100,
+.dark .bg-teal-50\/50,
+.dark .bg-teal-50\/60,
+.dark .bg-teal-50\/70,
+.dark .bg-emerald-50\/40,
+.dark .bg-emerald-50\/70 {
+  background-color: var(--status-success-bg);
+}
+.dark .text-light-on-success-container,
+.dark .text-light-on-secondary-container,
+.dark .text-light-success {
+  color: var(--status-success);
+}
+
+.dark .bg-light-warning-container,
+.dark .bg-light-warning-container\/20,
+.dark .bg-light-warning-container\/30,
+.dark .bg-amber-50,
+.dark .bg-amber-100,
+.dark .bg-amber-50\/50,
+.dark .bg-amber-50\/70,
+.dark .bg-amber-100\/90,
+.dark .bg-caution-container {
+  background-color: var(--status-warning-bg);
+}
+.dark .text-light-on-warning-container,
+.dark .text-light-on-warning-container\/80,
+.dark .text-light-warning,
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900,
+.dark .text-caution,
+.dark .text-caution-on-container {
+  color: var(--status-warning);
+}
+.dark .border-light-warning,
+.dark .border-light-warning\/70,
+.dark .border-light-warning\/40,
+.dark .border-amber-200,
+.dark .border-amber-300 {
+  border-color: var(--status-warning-border);
+}
+
+.dark .bg-light-error-container,
+.dark .bg-light-error-container\/60,
+.dark .bg-rose-50,
+.dark .bg-rose-50\/60,
+.dark .bg-rose-100 {
+  background-color: var(--status-error-bg);
+}
+.dark .text-light-on-error-container,
+.dark .text-light-on-error-container\/80,
+.dark .text-light-error,
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-rose-900 {
+  color: var(--status-error);
+}
+.dark .border-light-error,
+.dark .border-light-error\/70,
+.dark .border-light-error\/40,
+.dark .border-light-error\/30,
+.dark .border-rose-200 {
+  border-color: var(--status-error-border);
+}
+
+.dark .bg-sky-50,
+.dark .bg-sky-100,
+.dark .bg-indigo-100 {
+  background-color: var(--status-info-bg);
+}
+.dark .text-sky-800,
+.dark .text-indigo-800 {
+  color: var(--status-info);
+}
+
+/* Hover states */
+.dark .hover\:bg-light-surface-container-low:hover,
+.dark .hover\:bg-light-surface-container:hover,
+.dark .hover\:bg-surface-low:hover,
+.dark .hover\:bg-surface-container:hover,
+.dark .hover\:bg-sand-100:hover,
+.dark .hover\:bg-sand-50:hover,
+.dark .hover\:bg-sand-200:hover,
+.dark .hover\:bg-light-surface:hover {
+  background-color: var(--hover-background);
+}
+
+/* Distinct, readable disabled buttons in Dark Mode */
+.dark button:disabled,
+.dark a[aria-disabled="true"] {
+  background-color: var(--disabled-bg) !important;
+  color: var(--disabled-text) !important;
+  border-color: var(--border-subtle) !important;
+  opacity: 0.92 !important;
+  cursor: not-allowed;
+}
+
+/* Form controls */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: var(--input-background);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--disabled-text);
+}
+.dark option {
+  background-color: #16243A;
+  color: #F1F5FC;
+}
+.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.88);
+}
+
+/* Keep rendered PDF page preview images crisp & readable in Dark Mode */
+.dark img[alt^="Page "],
+.dark img[alt^="Scanned page"] {
+  filter: none;
+  background-color: #FFFFFF;
 }
 
 /* Gentle pulsing waveform for voice assistant */
@@ -99,6 +500,12 @@
   background: rgba(6, 21, 66, 0.2);
   border-radius: 999px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(170, 184, 206, 0.28);
+}
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(6, 21, 66, 0.35);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(170, 184, 206, 0.45);
 }

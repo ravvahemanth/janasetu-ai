@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useActionPlanStore } from '../../stores/actionPlanStore';
 import { useDocumentStore } from '../../stores/documentStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import type { ChatMessage } from '../../types';
@@ -22,8 +23,10 @@ export const ChatConversation: React.FC<Props> = ({
   answerLanguage,
 }) => {
   const navigate = useNavigate();
-  const { setHighlightTarget } = useDocumentStore();
+  const { currentDoc, setHighlightTarget } = useDocumentStore();
   const { speakAnswer, stopAll, assistantState, synthesizing } = useVoiceStore();
+  const { addTask } = useActionPlanStore();
+  const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -224,15 +227,42 @@ export const ChatConversation: React.FC<Props> = ({
                 </button>
               )}
 
-              <Link
-                to="/action-planner"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-primary hover:underline min-h-[36px]"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  checklist
-                </span>
-                <span>Add to Action Plan</span>
-              </Link>
+              {addedIds[m.id] ? (
+                <Link
+                  to="/action-planner"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-success hover:underline min-h-[36px]"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    check_circle
+                  </span>
+                  <span>Added to Action Plan →</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const snippet = m.content.trim().slice(0, 80);
+                    addTask({
+                      title: snippet.length < m.content.trim().length ? `${snippet}…` : snippet,
+                      description: m.content.trim(),
+                      dueDate: '',
+                      priority: 'medium',
+                      category: 'application',
+                      docId: currentDoc?.doc_id,
+                      docName: currentDoc?.filename,
+                      sourcePage: primaryCitation ? `Page ${primaryCitation.page_number}` : undefined,
+                      origin: 'ai_chat',
+                    });
+                    setAddedIds((prev) => ({ ...prev, [m.id]: true }));
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-primary hover:underline min-h-[36px]"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    checklist
+                  </span>
+                  <span>Add to Action Plan</span>
+                </button>
+              )}
             </div>
           </article>
         );
