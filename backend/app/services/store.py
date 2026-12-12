@@ -159,11 +159,14 @@ class EphemeralStore:
         self, doc_id: str, session_id: str, conversation_id: Optional[str] = None
     ) -> StoredConversation:
         with self._lock:
+            self._prune_expired()
             if conversation_id and conversation_id in self._conversations:
                 conv = self._conversations[conversation_id]
-                conv.updated_at = datetime.now(timezone.utc)
-                return conv
-            cid = conversation_id or str(uuid.uuid4())
+                # Never allow reusing another session's or another document's conversation
+                if conv.session_id == session_id and conv.doc_id == doc_id:
+                    conv.updated_at = datetime.now(timezone.utc)
+                    return conv
+            cid = str(uuid.uuid4())
             conv = StoredConversation(
                 conversation_id=cid,
                 doc_id=doc_id,
@@ -172,10 +175,14 @@ class EphemeralStore:
             self._conversations[cid] = conv
             return conv
 
-    def list_conversations(self, doc_id: Optional[str] = None) -> List[dict]:
+    def list_conversations(
+        self, doc_id: Optional[str] = None, session_id: Optional[str] = None
+    ) -> List[dict]:
         with self._lock:
             self._prune_expired()
-            convs = list(self._conversations.values())
+            if not session_id:
+                return []
+            convs = [c for c in self._conversations.values() if c.session_id == session_id]
             if doc_id:
                 convs = [c for c in convs if c.doc_id == doc_id]
             convs.sort(key=lambda c: c.updated_at, reverse=True)

@@ -1,10 +1,10 @@
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Header, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
-from app.core.security import log_privacy_safe_event
+from app.core.security import log_privacy_safe_event, require_owned_document
 from app.schemas.chat import NarrationScriptResponse
 from app.services.sarvam_tts_service import (
     PREVIEW_SAMPLES,
@@ -90,8 +90,12 @@ async def list_speakers(language: str = Query(default="te")):
 
 
 @router.post("/synthesize")
-async def synthesize_speech(payload: SynthesizeRequest):
+async def synthesize_speech(
+    payload: SynthesizeRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
     """Generate neural speech audio via Sarvam Bulbul V4 Flash exclusively on the backend."""
+    scoped_session = (x_session_id or "").strip()[:80] or None
     try:
         result = await sarvam_tts_service.synthesize(
             text=payload.text,
@@ -99,6 +103,7 @@ async def synthesize_speech(payload: SynthesizeRequest):
             speaker=payload.speaker,
             pace=payload.pace,
             output_format=payload.output_format,
+            session_id=scoped_session,
         )
     except SarvamConfigError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
@@ -134,7 +139,10 @@ async def synthesize_speech(payload: SynthesizeRequest):
 
 
 @router.post("/preview")
-async def preview_voice(payload: VoicePreviewRequest):
+async def preview_voice(
+    payload: VoicePreviewRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
     """Synthesize a short preview sentence for the selected language and voice."""
     try:
         code = normalize_language_code(payload.language)
@@ -149,15 +157,18 @@ async def preview_voice(payload: VoicePreviewRequest):
             speaker=payload.speaker,
             pace=payload.pace,
             output_format="mp3",
-        )
+        ),
+        x_session_id=x_session_id,
     )
 
 
 @router.get("/{doc_id}/narration", response_model=NarrationScriptResponse)
-async def get_narration_script(doc_id: str, language: str = Query(default="en")):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+async def get_narration_script(
+    doc_id: str,
+    language: str = Query(default="en"),
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = require_owned_document(doc_id, x_session_id)
 
     analysis = next((v for k, v in doc.analyses.items() if k.startswith(f"{language}:")), None)
     if not analysis and doc.analyses:

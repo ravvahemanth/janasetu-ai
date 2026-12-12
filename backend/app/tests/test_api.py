@@ -87,7 +87,8 @@ def test_load_sample_extract_search_preview_and_delete():
     assert "Scholarship" in res.json()["document"]["document_type"]
 
     # Fetch detail
-    detail = client.get(f"/api/v1/documents/{doc_id}")
+    headers = {"X-Session-Id": "test-session"}
+    detail = client.get(f"/api/v1/documents/{doc_id}", headers=headers)
     assert detail.status_code == 200
     assert detail.json()["char_count"] > 500
     assert len(detail.json()["pages"]) == 3
@@ -96,13 +97,14 @@ def test_load_sample_extract_search_preview_and_delete():
     hits = client.post(
         f"/api/v1/documents/{doc_id}/search",
         json={"query": "income limit 2,00,000", "top_k": 3},
+        headers=headers,
     )
     assert hits.status_code == 200
     assert len(hits.json()) >= 1
     assert hits.json()[0]["page_number"] == 1
 
     # Preview image rendering
-    preview = client.get(f"/api/v1/documents/{doc_id}/preview?page=1")
+    preview = client.get(f"/api/v1/documents/{doc_id}/preview?page=1", headers=headers)
     assert preview.status_code == 200
     assert preview.json()["data_url"].startswith("data:image/png;base64,")
 
@@ -123,9 +125,9 @@ def test_load_sample_extract_search_preview_and_delete():
         assert "GEMINI_API_KEY" in ask.json()["detail"]
 
     # Delete document (privacy)
-    deleted = client.delete(f"/api/v1/documents/{doc_id}")
+    deleted = client.delete(f"/api/v1/documents/{doc_id}", headers=headers)
     assert deleted.status_code == 200
-    assert client.get(f"/api/v1/documents/{doc_id}").status_code == 404
+    assert client.get(f"/api/v1/documents/{doc_id}", headers=headers).status_code == 404
 
 
 def test_retrieval_index_multipage_ranking():
@@ -230,12 +232,13 @@ def test_upload_multiple_scanned_pages():
     assert doc["filename"] == "Notice_Scan_2p.pdf"
 
     # Original page preview works on page 2
-    prev = client.get(f"/api/v1/documents/{doc['doc_id']}/preview?page=2")
+    scan_headers = {"X-Session-Id": "scan-test"}
+    prev = client.get(f"/api/v1/documents/{doc['doc_id']}/preview?page=2", headers=scan_headers)
     assert prev.status_code == 200
     assert prev.json()["data_url"].startswith("data:image/png;base64,")
 
     # Cleanup
-    client.delete(f"/api/v1/documents/{doc['doc_id']}")
+    client.delete(f"/api/v1/documents/{doc['doc_id']}", headers=scan_headers)
 
 
 def test_ocr_status_endpoint_real_detection():
@@ -284,11 +287,12 @@ def test_real_ocr_scanned_pdf_mixed_pdf_and_images():
         headers={"X-Session-Id": "ocr-test"},
     )
     assert r_jpg.status_code == 201
+    ocr_headers = {"X-Session-Id": "ocr-test"}
     jpg_id = r_jpg.json()["document"]["doc_id"]
-    jpg_detail = client.get(f"/api/v1/documents/{jpg_id}").json()
+    jpg_detail = client.get(f"/api/v1/documents/{jpg_id}", headers=ocr_headers).json()
     assert jpg_detail["pages"][0]["extraction_method"] == "ocr"
     assert "scholarship" in jpg_detail["full_text"].lower()
-    client.delete(f"/api/v1/documents/{jpg_id}")
+    client.delete(f"/api/v1/documents/{jpg_id}", headers=ocr_headers)
 
     # 2. Real PNG upload OCR
     png_bytes = _make_text_image_bytes(
@@ -299,14 +303,14 @@ def test_real_ocr_scanned_pdf_mixed_pdf_and_images():
         "/api/v1/documents/upload",
         files={"file": ("hostel_scan.png", png_bytes, "image/png")},
         data={"consent": "true"},
-        headers={"X-Session-Id": "ocr-test"},
+        headers=ocr_headers,
     )
     assert r_png.status_code == 201
     png_id = r_png.json()["document"]["doc_id"]
-    png_detail = client.get(f"/api/v1/documents/{png_id}").json()
+    png_detail = client.get(f"/api/v1/documents/{png_id}", headers=ocr_headers).json()
     assert png_detail["pages"][0]["extraction_method"] == "ocr"
     assert "hostel" in png_detail["full_text"].lower()
-    client.delete(f"/api/v1/documents/{png_id}")
+    client.delete(f"/api/v1/documents/{png_id}", headers=ocr_headers)
 
     # 3. Real MIXED PDF: Page 1 native text, Page 2 scanned image-only
     mixed = fitz.open()
@@ -325,7 +329,8 @@ def test_real_ocr_scanned_pdf_mixed_pdf_and_images():
     )
     assert r_mix.status_code == 201
     mix_id = r_mix.json()["document"]["doc_id"]
-    mix_detail = client.get(f"/api/v1/documents/{mix_id}").json()
+    ocr_headers = {"X-Session-Id": "ocr-test"}
+    mix_detail = client.get(f"/api/v1/documents/{mix_id}", headers=ocr_headers).json()
     assert mix_detail["pages"][0]["extraction_method"] == "pdf_text"
     assert mix_detail["pages"][1]["extraction_method"] == "ocr"
     assert mix_detail["pages"][1]["page_number"] == 2
@@ -335,9 +340,10 @@ def test_real_ocr_scanned_pdf_mixed_pdf_and_images():
     hits = client.post(
         f"/api/v1/documents/{mix_id}/search",
         json={"query": "hostel certificate 15 April", "top_k": 3},
+        headers=ocr_headers,
     ).json()
     assert hits and hits[0]["page_number"] == 2
-    client.delete(f"/api/v1/documents/{mix_id}")
+    client.delete(f"/api/v1/documents/{mix_id}", headers=ocr_headers)
 
 
 def test_corrupt_pdf_returns_clean_400():
@@ -348,3 +354,180 @@ def test_corrupt_pdf_returns_clean_400():
         data={"consent": "true"},
     )
     assert res.status_code == 400
+
+
+def test_document_session_ownership_enforced():
+    session_a = {"X-Session-Id": "sec-session-a"}
+    session_b = {"X-Session-Id": "sec-session-b"}
+
+    # A. Session A loads its document
+    res_a = client.post("/api/v1/documents/load-sample?variant=v1", headers=session_a)
+    assert res_a.status_code == 200
+    doc_a_id = res_a.json()["document"]["doc_id"]
+
+    # Session B loads a separate document (for cross-session compare test)
+    res_b = client.post("/api/v1/documents/load-sample?variant=v2", headers=session_b)
+    assert res_b.status_code == 200
+    doc_b_id = res_b.json()["document"]["doc_id"]
+
+    # B. Session A accesses its own document -> SUCCESS
+    assert client.get(f"/api/v1/documents/{doc_a_id}", headers=session_a).status_code == 200
+    assert client.get(f"/api/v1/documents/{doc_a_id}/preview?page=1", headers=session_a).status_code == 200
+    assert (
+        client.post(
+            f"/api/v1/documents/{doc_a_id}/search",
+            json={"query": "income", "top_k": 2},
+            headers=session_a,
+        ).status_code
+        == 200
+    )
+
+    # C-G. Session B cannot read, preview, search, compare, or delete Session A's document -> 404
+    assert client.get(f"/api/v1/documents/{doc_a_id}", headers=session_b).status_code == 404
+    assert client.get(f"/api/v1/documents/{doc_a_id}/preview?page=1", headers=session_b).status_code == 404
+    assert (
+        client.post(
+            f"/api/v1/documents/{doc_a_id}/search",
+            json={"query": "income", "top_k": 2},
+            headers=session_b,
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            "/api/v1/documents/compare",
+            json={"doc_id_a": doc_a_id, "doc_id_b": doc_b_id, "language": "en"},
+            headers=session_b,
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"/api/v1/documents/{doc_a_id}", headers=session_b).status_code == 404
+
+    # I. Missing X-Session-Id cannot bypass ownership -> 404
+    assert client.get(f"/api/v1/documents/{doc_a_id}").status_code == 404
+    assert client.get(f"/api/v1/documents/{doc_a_id}/preview?page=1").status_code == 404
+    assert (
+        client.post(
+            f"/api/v1/documents/{doc_a_id}/search",
+            json={"query": "income", "top_k": 2},
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            "/api/v1/documents/compare",
+            json={"doc_id_a": doc_a_id, "doc_id_b": doc_b_id, "language": "en"},
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"/api/v1/documents/{doc_a_id}").status_code == 404
+
+    # J. Session A comparing its doc with Session B's doc -> 404
+    assert (
+        client.post(
+            "/api/v1/documents/compare",
+            json={"doc_id_a": doc_a_id, "doc_id_b": doc_b_id, "language": "en"},
+            headers=session_a,
+        ).status_code
+        == 404
+    )
+
+    # H. Session A & Session B delete their own documents -> SUCCESS
+    assert client.delete(f"/api/v1/documents/{doc_a_id}", headers=session_a).status_code == 200
+    assert client.delete(f"/api/v1/documents/{doc_b_id}", headers=session_b).status_code == 200
+    assert client.get(f"/api/v1/documents/{doc_a_id}", headers=session_a).status_code == 404
+
+
+def test_analysis_chat_voice_session_isolation():
+    from app.services.sarvam_tts_service import sarvam_tts_service
+    from app.services.store import store
+
+    session_a = {"X-Session-Id": "acv-session-a"}
+    session_b = {"X-Session-Id": "acv-session-b"}
+
+    # Upload/load a document owned by Session A
+    res_a = client.post("/api/v1/documents/load-sample?variant=v1", headers=session_a)
+    assert res_a.status_code == 200
+    doc_a_id = res_a.json()["document"]["doc_id"]
+
+    # Create a conversation owned by Session A directly via real store
+    conv_a = store.get_or_create_conversation(doc_a_id, "acv-session-a")
+    assert conv_a.session_id == "acv-session-a"
+
+    # A. ANALYSIS — cross-session & missing header MUST return 404
+    for hdrs in (session_b, {}):
+        assert (
+            client.post(
+                f"/api/v1/analysis/{doc_a_id}/analyze",
+                json={"language": "en", "simple_mode": True},
+                headers=hdrs,
+            ).status_code
+            == 404
+        )
+        assert (
+            client.get(f"/api/v1/analysis/{doc_a_id}/calendar", headers=hdrs).status_code == 404
+        )
+        assert (
+            client.post(
+                f"/api/v1/analysis/{doc_a_id}/eligibility-check",
+                json={"language": "en", "user_answers": {}},
+                headers=hdrs,
+            ).status_code
+            == 404
+        )
+        assert (
+            client.get(f"/api/v1/analysis/{doc_a_id}/report", headers=hdrs).status_code == 404
+        )
+
+    # Same-session calendar works (returns 200 with empty events before analysis)
+    assert client.get(f"/api/v1/analysis/{doc_a_id}/calendar", headers=session_a).status_code == 200
+
+    # B. CHAT — cross-session & missing header MUST return 404; conversations isolated
+    for hdrs in (session_b, {}):
+        assert (
+            client.post(
+                "/api/v1/chat/ask",
+                json={
+                    "doc_id": doc_a_id,
+                    "question": "What is the income limit?",
+                    "language": "en",
+                    "conversation_id": conv_a.conversation_id,
+                },
+                headers=hdrs,
+            ).status_code
+            == 404
+        )
+        assert (
+            client.get(
+                f"/api/v1/chat/conversations?doc_id={doc_a_id}", headers=hdrs
+            ).status_code
+            == 404
+        )
+
+    # Session B listing all conversations must NOT see Session A's conversation
+    b_convs = client.get("/api/v1/chat/conversations", headers=session_b)
+    assert b_convs.status_code == 200
+    assert all(c["conversation_id"] != conv_a.conversation_id for c in b_convs.json()["conversations"])
+
+    # Session A sees its own conversation
+    a_convs = client.get("/api/v1/chat/conversations", headers=session_a)
+    assert a_convs.status_code == 200
+    assert any(c["conversation_id"] == conv_a.conversation_id for c in a_convs.json()["conversations"])
+
+    # Session B trying to reuse Session A's conversation_id via store gets a NEW conversation
+    reused = store.get_or_create_conversation(doc_a_id, "acv-session-b", conv_a.conversation_id)
+    assert reused.conversation_id != conv_a.conversation_id
+    assert reused.session_id == "acv-session-b"
+
+    # C. VOICE — narration enforces ownership; cache keys are session-scoped
+    assert client.get(f"/api/v1/voice/{doc_a_id}/narration", headers=session_b).status_code == 404
+    assert client.get(f"/api/v1/voice/{doc_a_id}/narration").status_code == 404
+    # Session A passes ownership check (returns 400 "Analyze first" instead of 404)
+    assert client.get(f"/api/v1/voice/{doc_a_id}/narration", headers=session_a).status_code == 400
+
+    key_a = sarvam_tts_service._cache_key("hello", "en-IN", "simran_en_conversation", 1.0, "mp3", session_id="acv-session-a")
+    key_b = sarvam_tts_service._cache_key("hello", "en-IN", "simran_en_conversation", 1.0, "mp3", session_id="acv-session-b")
+    assert key_a != key_b
+
+    # Cleanup
+    assert client.delete(f"/api/v1/documents/{doc_a_id}", headers=session_a).status_code == 200

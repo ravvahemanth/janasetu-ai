@@ -219,9 +219,16 @@ class SarvamTTSService:
         return get_settings().sarvam_configured
 
     def _cache_key(
-        self, text: str, language_code: str, speaker: str, pace: float, audio_format: str
+        self,
+        text: str,
+        language_code: str,
+        speaker: str,
+        pace: float,
+        audio_format: str,
+        session_id: Optional[str] = None,
     ) -> str:
-        raw = f"{language_code}|{speaker}|{pace:.2f}|{audio_format}|{text}".encode("utf-8")
+        scope = (session_id or "public").strip()[:80]
+        raw = f"{scope}|{language_code}|{speaker}|{pace:.2f}|{audio_format}|{text}".encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
 
     def _get_cached(self, key: str) -> Optional[Tuple[bytes, str]]:
@@ -248,6 +255,7 @@ class SarvamTTSService:
         speaker: Optional[str] = None,
         pace: float = 1.0,
         output_format: str = "mp3",
+        session_id: Optional[str] = None,
     ) -> Dict:
         settings = get_settings()
         if not settings.sarvam_configured:
@@ -279,7 +287,9 @@ class SarvamTTSService:
         if fmt not in {"mp3", "wav"}:
             raise SarvamValidationError("Unsupported output_format. Use 'mp3' or 'wav'.")
 
-        cache_key = self._cache_key(cleaned, language_code, chosen_speaker, clamped_pace, fmt)
+        cache_key = self._cache_key(
+            cleaned, language_code, chosen_speaker, clamped_pace, fmt, session_id=session_id
+        )
         cached = self._get_cached(cache_key)
         if cached is not None:
             audio_bytes, content_type = cached

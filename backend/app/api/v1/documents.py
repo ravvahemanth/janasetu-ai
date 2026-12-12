@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.security import (
     detect_file_type,
     log_privacy_safe_event,
+    require_owned_document,
     sanitize_filename,
     validate_upload_size,
 )
@@ -222,24 +223,29 @@ async def get_ocr_status():
     return ocr_service.get_status_dict()
 
 
+def _require_owned_document(doc_id: str, x_session_id: Optional[str]) -> StoredDocument:
+    """Delegate to the shared strict X-Session-Id ownership helper."""
+    return require_owned_document(doc_id, x_session_id)
+
+
 @router.get("", response_model=List[DocumentSummaryItem])
 async def list_documents(x_session_id: Optional[str] = Header(default=None)):
     return store.list_documents(session_id=x_session_id)
 
 
 @router.get("/{doc_id}", response_model=DocumentDetail)
-async def get_document(doc_id: str):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found or session expired.")
+async def get_document(doc_id: str, x_session_id: Optional[str] = Header(default=None)):
+    doc = _require_owned_document(doc_id, x_session_id)
     return doc.to_detail()
 
 
 @router.get("/{doc_id}/preview")
-async def get_document_preview(doc_id: str, page: int = Query(default=1, ge=1)):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found or session expired.")
+async def get_document_preview(
+    doc_id: str,
+    page: int = Query(default=1, ge=1),
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = _require_owned_document(doc_id, x_session_id)
     try:
         data_url = render_preview_data_url(doc.raw_bytes, doc.file_type, page_number=page)
     except Exception as exc:
@@ -248,10 +254,12 @@ async def get_document_preview(doc_id: str, page: int = Query(default=1, ge=1)):
 
 
 @router.post("/{doc_id}/search", response_model=List[DocumentSearchResult])
-async def search_document(doc_id: str, payload: DocumentSearchRequest):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found or session expired.")
+async def search_document(
+    doc_id: str,
+    payload: DocumentSearchRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = _require_owned_document(doc_id, x_session_id)
     q_emb = None
     if doc.index._has_embeddings and gemini_service.is_configured():
         res = await gemini_service.embed_texts([payload.query])
@@ -261,14 +269,12 @@ async def search_document(doc_id: str, payload: DocumentSearchRequest):
 
 
 @router.post("/compare", response_model=DocumentCompareResponse)
-async def compare_two_documents(payload: DocumentCompareRequest):
-    doc_a = store.get_document(payload.doc_id_a)
-    doc_b = store.get_document(payload.doc_id_b)
-    if not doc_a or not doc_b:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="One or both documents were not found or have expired.",
-        )
+async def compare_two_documents(
+    payload: DocumentCompareRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc_a = _require_owned_document(payload.doc_id_a, x_session_id)
+    doc_b = _require_owned_document(payload.doc_id_b, x_session_id)
     try:
         return await compare_documents(
             doc_a_name=doc_a.filename,
@@ -284,10 +290,9 @@ async def compare_two_documents(payload: DocumentCompareRequest):
 
 
 @router.delete("/{doc_id}")
-async def delete_document(doc_id: str):
-    deleted = store.delete_document(doc_id)
-    if not deleted:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+async def delete_document(doc_id: str, x_session_id: Optional[str] = Header(default=None)):
+    _require_owned_document(doc_id, x_session_id)
+    store.delete_document(doc_id)
     log_privacy_safe_event("document_deleted", doc_id=doc_id)
     return {"deleted": True, "doc_id": doc_id}
 

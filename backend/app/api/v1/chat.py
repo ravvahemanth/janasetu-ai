@@ -4,7 +4,7 @@ import uuid
 
 from fastapi import APIRouter, Header, HTTPException, status
 
-from app.core.security import log_privacy_safe_event
+from app.core.security import log_privacy_safe_event, require_owned_document, require_session_id
 from app.schemas.chat import (
     AskQuestionRequest,
     AskQuestionResponse,
@@ -21,16 +21,10 @@ router = APIRouter(prefix="/chat", tags=["RAG Q&A"])
 @router.post("/ask", response_model=AskQuestionResponse)
 async def ask_document_question(
     payload: AskQuestionRequest,
-    x_session_id: Optional[str] = Header(default="default-session"),
+    x_session_id: Optional[str] = Header(default=None),
 ):
-    doc = store.get_document(payload.doc_id)
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Document not found or session expired.",
-        )
-
-    session_id = (x_session_id or "default-session").strip()[:80]
+    session_id = require_session_id(x_session_id)
+    doc = require_owned_document(payload.doc_id, session_id)
     conv = store.get_or_create_conversation(doc.doc_id, session_id, payload.conversation_id)
 
     # Save user message
@@ -152,5 +146,11 @@ Return STRICT JSON:
 
 
 @router.get("/conversations")
-async def list_conversations(doc_id: Optional[str] = None):
-    return {"conversations": store.list_conversations(doc_id=doc_id)}
+async def list_conversations(
+    doc_id: Optional[str] = None,
+    x_session_id: Optional[str] = Header(default=None),
+):
+    session_id = require_session_id(x_session_id)
+    if doc_id:
+        require_owned_document(doc_id, session_id)
+    return {"conversations": store.list_conversations(doc_id=doc_id, session_id=session_id)}

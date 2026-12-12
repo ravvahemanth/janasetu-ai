@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException, Query, status
+from typing import Optional
 
-from app.core.security import log_privacy_safe_event
+from fastapi import APIRouter, Header, HTTPException, Query, status
+
+from app.core.security import log_privacy_safe_event, require_owned_document
 from app.schemas.analysis import (
     ActionItem,
     AnalyzeRequest,
@@ -34,10 +36,12 @@ def _cache_key(language: str, dialect: str | None) -> str:
 
 
 @router.post("/{doc_id}/analyze", response_model=FullDocumentAnalysis)
-async def analyze_document(doc_id: str, payload: AnalyzeRequest):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found or expired.")
+async def analyze_document(
+    doc_id: str,
+    payload: AnalyzeRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = require_owned_document(doc_id, x_session_id)
 
     if not doc.full_text.strip():
         raise HTTPException(
@@ -319,10 +323,12 @@ Return STRICT JSON matching this exact schema:
 
 
 @router.get("/{doc_id}/calendar")
-async def get_action_calendar(doc_id: str, language: str = Query(default="en")):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+async def get_action_calendar(
+    doc_id: str,
+    language: str = Query(default="en"),
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = require_owned_document(doc_id, x_session_id)
     analysis = next((v for k, v in doc.analyses.items() if k.startswith(f"{language}:")), None)
     if not analysis and doc.analyses:
         analysis = next(iter(doc.analyses.values()))
@@ -332,10 +338,12 @@ async def get_action_calendar(doc_id: str, language: str = Query(default="en")):
 
 
 @router.post("/{doc_id}/eligibility-check", response_model=EligibilityCheckResponse)
-async def check_eligibility(doc_id: str, payload: EligibilityCheckRequest):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+async def check_eligibility(
+    doc_id: str,
+    payload: EligibilityCheckRequest,
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = require_owned_document(doc_id, x_session_id)
     analysis = next((v for k, v in doc.analyses.items() if k.startswith(f"{payload.language}:")), None)
     if not analysis and doc.analyses:
         analysis = next(iter(doc.analyses.values()))
@@ -403,10 +411,12 @@ TEXT:
 
 
 @router.get("/{doc_id}/report")
-async def export_simplified_report(doc_id: str, language: str = Query(default="en")):
-    doc = store.get_document(doc_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+async def export_simplified_report(
+    doc_id: str,
+    language: str = Query(default="en"),
+    x_session_id: Optional[str] = Header(default=None),
+):
+    doc = require_owned_document(doc_id, x_session_id)
     analysis = next((v for k, v in doc.analyses.items() if k.startswith(f"{language}:")), None)
     if not analysis and doc.analyses:
         analysis = next(iter(doc.analyses.values()))

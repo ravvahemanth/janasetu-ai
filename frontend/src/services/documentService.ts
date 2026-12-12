@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiRequest, getSessionId } from './api';
 import type {
   AskQuestionResponse,
   ConversationSummary,
@@ -145,7 +145,10 @@ export const documentService = {
     const base = import.meta.env.VITE_API_BASE_URL || '';
     const res = await fetch(`${base}/api/v1/voice/synthesize`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Session-Id': getSessionId(),
+      },
       body: JSON.stringify({
         text: payload.text,
         language: payload.language,
@@ -182,7 +185,10 @@ export const documentService = {
     const base = import.meta.env.VITE_API_BASE_URL || '';
     const res = await fetch(`${base}/api/v1/voice/preview`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Session-Id': getSessionId(),
+      },
       body: JSON.stringify({
         language: payload.language,
         speaker: payload.speaker || null,

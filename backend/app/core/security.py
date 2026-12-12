@@ -1,6 +1,6 @@
 import logging
 import re
-from typing import Tuple
+from typing import Optional, Tuple
 
 from fastapi import HTTPException, status
 
@@ -82,6 +82,35 @@ def validate_upload_size(size: int, max_bytes: int, max_mb: int) -> None:
 
 
 def log_privacy_safe_event(event: str, doc_id: str | None = None, **meta) -> None:
-    """Log operational metadata ONLY — never log document text or user questions."""
-    safe_meta = {k: v for k, v in meta.items() if k not in {"text", "content", "question", "answer", "api_key"}}
+    """Log operational metadata ONLY — never log document text, session IDs, or user questions."""
+    safe_meta = {
+        k: v
+        for k, v in meta.items()
+        if k not in {"text", "content", "question", "answer", "api_key", "session_id"}
+    }
     logger.info("event=%s doc_id=%s meta=%s", event, doc_id or "-", safe_meta)
+
+
+def require_session_id(x_session_id: Optional[str]) -> str:
+    """Validate X-Session-Id header; return 404 when missing so callers cannot bypass isolation."""
+    session_id = (x_session_id or "").strip()
+    if not session_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found or session expired.",
+        )
+    return session_id[:80]
+
+
+def require_owned_document(doc_id: str, x_session_id: Optional[str]):
+    """Enforce strict X-Session-Id ownership against StoredDocument.session_id."""
+    from app.services.store import store
+
+    session_id = require_session_id(x_session_id)
+    doc = store.get_document(doc_id)
+    if not doc or doc.session_id != session_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found or session expired.",
+        )
+    return doc

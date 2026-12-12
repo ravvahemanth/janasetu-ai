@@ -209,6 +209,7 @@
 .dark .bg-sand-100,
 .dark .bg-slate-50,
 .dark .bg-slate-100,
+.dark .bg-surface-low,
 .dark .bg-light-surface-container-low,
 .dark .bg-sand-50\/50,
 .dark .bg-sand-50\/60,
@@ -220,6 +221,9 @@
   background-color: var(--surface-secondary);
 }
 
+.dark .bg-surface-container,
+.dark .bg-surface-high,
+.dark .bg-surface-highest,
 .dark .bg-light-surface-container,
 .dark .bg-light-surface-container-high,
 .dark .bg-light-surface-container-highest,
@@ -328,6 +332,7 @@
 /* Borders & Dividers */
 .dark .border-light-outline-variant,
 .dark .border-outline-variant,
+.dark .border-outline-variant\/60,
 .dark .border-sand-200,
 .dark .border-sand-100,
 .dark .border-slate-200,
