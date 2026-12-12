@@ -18,6 +18,45 @@ from app.services.translation_service import get_language_label
 router = APIRouter(prefix="/chat", tags=["RAG Q&A"])
 
 
+def _has_indic_script(text: str) -> bool:
+    return any(("\u0900" <= ch <= "\u097F") or ("\u0C00" <= ch <= "\u0C7F") for ch in (text or ""))
+
+
+def _is_primarily_latin(text: str) -> bool:
+    sample = (text or "")[:1500]
+    latin = sum(1 for ch in sample if ("a" <= ch.lower() <= "z"))
+    indic = sum(1 for ch in sample if ("\u0900" <= ch <= "\u097F") or ("\u0C00" <= ch <= "\u0C7F"))
+    return latin > indic * 2
+
+
+async def _build_retrieval_query(question: str, doc_full_text: str) -> tuple[str, bool]:
+    """
+    Create an English retrieval query when a Telugu/Hindi question targets an English PDF.
+    Preserves the original user question for conversation history and final answer generation.
+    Falls back safely to the original question on any translation error.
+    """
+    if not (_has_indic_script(question) and _is_primarily_latin(doc_full_text)):
+        return question, False
+    if not gemini_service.is_configured():
+        return question, False
+    try:
+        translated = await gemini_service.generate_text(
+            prompt=(
+                "Translate the following user question into concise English search keywords/question "
+                "for retrieving paragraphs from an English government document. "
+                "Return ONLY the English query, with no quotes or explanation.\n\n"
+                f"QUESTION: {question}"
+            ),
+            system_instruction="Return only a short English search query.",
+        )
+        cleaned = (translated or "").strip().strip('"').strip("'")
+        if cleaned:
+            return cleaned, True
+    except Exception:
+        pass
+    return question, False
+
+
 @router.post("/ask", response_model=AskQuestionResponse)
 async def ask_document_question(
     payload: AskQuestionRequest,
@@ -38,15 +77,44 @@ async def ask_document_question(
     )
     conv.messages.append(user_msg)
 
+    # Cross-lingual retrieval: translate Telugu/Hindi query to English when searching an English PDF
+    retrieval_query, cross_lingual = await _build_retrieval_query(
+        payload.question, doc.full_text
+    )
+
     # Retrieve relevant chunks (hybrid dense+BM25 or BM25/TF-IDF)
     q_emb = None
     if doc.index._has_embeddings and gemini_service.is_configured():
-        emb_res = await gemini_service.embed_texts([payload.question])
+        emb_res = await gemini_service.embed_texts([retrieval_query])
         if emb_res:
             q_emb = emb_res[0]
 
-    hits = doc.index.search(payload.question, top_k=5, query_embedding=q_emb)
+    hits = doc.index.search(retrieval_query, top_k=5, query_embedding=q_emb)
+    # If lexical search returned only zero-score fallback (e.g. translation unavailable),
+    # include the document's opening chunks (up to 5) so Gemini isn't starved of evidence.
+    if hits and max(h.score for h in hits) <= 0.0 and len(doc.index.chunks) > 1:
+        from app.schemas.document import DocumentSearchResult
+
+        hits = [
+            DocumentSearchResult(
+                chunk_id=ch.chunk_id,
+                page_number=ch.page_number,
+                paragraph_index=ch.paragraph_index,
+                text=ch.text,
+                score=0.0,
+                retrieval_method="bm25_tfidf_fallback",
+            )
+            for ch in doc.index.chunks[:5]
+        ]
     retrieval_method = hits[0].retrieval_method if hits else "bm25_tfidf"
+    log_privacy_safe_event(
+        "rag_retrieval",
+        doc_id=doc.doc_id,
+        cross_lingual=cross_lingual,
+        hit_count=len(hits),
+        top_pages=[h.page_number for h in hits],
+        method=retrieval_method,
+    )
 
     citations = [
         EvidenceCitation(

@@ -531,3 +531,17 @@ def test_analysis_chat_voice_session_isolation():
 
     # Cleanup
     assert client.delete(f"/api/v1/documents/{doc_a_id}", headers=session_a).status_code == 200
+
+
+def test_cross_lingual_query_detection_and_fallback():
+    from app.api.v1.chat import _has_indic_script, _is_primarily_latin
+
+    en_doc = (
+        "Rural Housing Assistance Scheme. Maximum assistance: Rs 1,50,000. "
+        "Eligibility: low-income household. Required document: Aadhaar card. "
+        "Application deadline: 31 March 2027."
+    )
+    assert _is_primarily_latin(en_doc) is True
+    assert _has_indic_script("What is the maximum financial assistance?") is False
+    assert _has_indic_script("ఈ పథకం కింద ఎంత ఆర్థిక సహాయం లభిస్తుంది?") is True
+    assert _has_indic_script("इस योजना के तहत कितनी आर्थिक सहायता मिलेगी?") is True
