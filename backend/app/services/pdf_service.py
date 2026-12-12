@@ -34,8 +34,8 @@ def has_meaningful_text(text: str) -> bool:
     cleaned = (text or "").strip()
     if len(cleaned) < 25:
         return False
-    # Require at least 12 word-like characters (Latin, Telugu, Devanagari, or digits)
-    word_chars = re.findall(r"[A-Za-z0-9\u0900-\u097F\u0C00-\u0C7F]", cleaned)
+    # Require at least 12 word-like characters (Latin, Telugu, Devanagari, Gujarati, or digits)
+    word_chars = re.findall(r"[A-Za-z0-9\u0900-\u097F\u0A80-\u0AFF\u0C00-\u0C7F]", cleaned)
     return len(word_chars) >= 12
 
 
@@ -46,17 +46,19 @@ def detect_script_language(text: str) -> str:
     sample = text[:5000]
     telugu = sum(1 for ch in sample if "\u0C00" <= ch <= "\u0C7F")
     devanagari = sum(1 for ch in sample if "\u0900" <= ch <= "\u097F")
+    gujarati = sum(1 for ch in sample if "\u0A80" <= ch <= "\u0AFF")
     latin = sum(1 for ch in sample if ("a" <= ch.lower() <= "z"))
 
     counts = {
         "Telugu": telugu,
         "Hindi": devanagari,
+        "Gujarati": gujarati,
         "English": latin,
     }
     best_lang, best_count = max(counts.items(), key=lambda item: item[1])
     if best_count == 0:
         return "Unknown"
-    total = telugu + devanagari + latin
+    total = telugu + devanagari + gujarati + latin
     if total > 0 and best_count / total < 0.7:
         secondary = [k for k, v in counts.items() if k != best_lang and v > total * 0.2]
         if secondary:

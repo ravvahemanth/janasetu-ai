@@ -8,7 +8,7 @@ import numpy as np
 
 from app.schemas.document import DocumentPage, DocumentSearchResult
 
-TOKEN_PATTERN = re.compile(r"[a-zA-Z0-9\u0900-\u097F\u0C00-\u0C7F]+")
+TOKEN_PATTERN = re.compile(r"[a-zA-Z0-9\u0900-\u097F\u0A80-\u0AFF\u0C00-\u0C7F]+")
 
 STOPWORDS = {
     "the", "and", "for", "that", "this", "with", "from", "are", "was", "were",

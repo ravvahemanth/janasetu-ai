@@ -3,12 +3,13 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Install Tesseract OCR + English, Telugu, and Hindi language packs
+# Install Tesseract OCR + English, Telugu, Hindi, and Gujarati language packs
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-eng \
     tesseract-ocr-tel \
     tesseract-ocr-hin \
+    tesseract-ocr-guj \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

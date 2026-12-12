@@ -19,13 +19,24 @@ router = APIRouter(prefix="/chat", tags=["RAG Q&A"])
 
 
 def _has_indic_script(text: str) -> bool:
-    return any(("\u0900" <= ch <= "\u097F") or ("\u0C00" <= ch <= "\u0C7F") for ch in (text or ""))
+    return any(
+        ("\u0900" <= ch <= "\u097F")
+        or ("\u0A80" <= ch <= "\u0AFF")
+        or ("\u0C00" <= ch <= "\u0C7F")
+        for ch in (text or "")
+    )
 
 
 def _is_primarily_latin(text: str) -> bool:
     sample = (text or "")[:1500]
     latin = sum(1 for ch in sample if ("a" <= ch.lower() <= "z"))
-    indic = sum(1 for ch in sample if ("\u0900" <= ch <= "\u097F") or ("\u0C00" <= ch <= "\u0C7F"))
+    indic = sum(
+        1
+        for ch in sample
+        if ("\u0900" <= ch <= "\u097F")
+        or ("\u0A80" <= ch <= "\u0AFF")
+        or ("\u0C00" <= ch <= "\u0C7F")
+    )
     return latin > indic * 2
 
 

@@ -545,3 +545,28 @@ def test_cross_lingual_query_detection_and_fallback():
     assert _has_indic_script("What is the maximum financial assistance?") is False
     assert _has_indic_script("ఈ పథకం కింద ఎంత ఆర్థిక సహాయం లభిస్తుంది?") is True
     assert _has_indic_script("इस योजना के तहत कितनी आर्थिक सहायता मिलेगी?") is True
+    assert _has_indic_script("આ યોજના હેઠળ કેટલી આર્થિક સહાય મળશે?") is True
+
+
+def test_gujarati_and_bhili_language_registry_and_detection():
+    from app.services.pdf_service import detect_script_language
+    from app.services.retrieval_service import tokenize
+
+    res = client.get("/api/v1/languages")
+    assert res.status_code == 200
+    langs = {l["code"]: l for l in res.json()["languages"]}
+    # Existing languages preserved
+    for code in ("en", "te", "hi", "gon", "lmn"):
+        assert code in langs
+    # New languages added honestly
+    assert langs["gu"]["text_support"] == "full"
+    assert langs["gu"]["ai_explanation_support"] == "full"
+    assert langs["gu"]["tts_support"] == "browser_dependent"
+    assert langs["bhb"]["text_support"] == "experimental_glossary"
+    assert langs["bhb"]["tts_support"] == "unsupported"
+    assert langs["bhb"]["stt_support"] == "unsupported"
+
+    # Script detection & tokenizer support Gujarati Unicode
+    gu_sample = "આ યોજના હેઠળ વાર્ષિક આવક મર્યાદા રૂપિયા બે લાખ છે."
+    assert detect_script_language(gu_sample) == "Gujarati"
+    assert len(tokenize(gu_sample)) >= 4

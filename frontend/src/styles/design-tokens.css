@@ -39,8 +39,8 @@
   /* Backward-compatible Stitch aliases */
   --js-primary: var(--brand-primary);
   --js-surface: var(--app-background);
-  --js-font-display: 'Alata', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --js-font-body: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --js-font-display: 'Alata', 'Noto Sans Telugu', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --js-font-body: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, sans-serif;
   --js-font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
 
   color-scheme: light;

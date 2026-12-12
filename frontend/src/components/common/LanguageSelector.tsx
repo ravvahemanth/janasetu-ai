@@ -39,6 +39,8 @@ export const LanguageSelector: React.FC<Props> = ({ showDialect = false, onChang
                   { code: 'en', name: 'English', native_name: 'English' },
                   { code: 'te', name: 'Telugu', native_name: 'తెలుగు' },
                   { code: 'hi', name: 'Hindi', native_name: 'हिन्दी' },
+                  { code: 'gu', name: 'Gujarati', native_name: 'ગુજરાતી' },
+                  { code: 'bhb', name: 'Bhili', native_name: 'भीली / ભીલી' },
                 ]
             ).map((lang) => (
               <option key={lang.code} value={lang.code}>

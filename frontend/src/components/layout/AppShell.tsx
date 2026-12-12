@@ -25,7 +25,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       ? 'Telugu (తెలుగు)'
       : selectedLanguage === 'hi'
         ? 'Hindi (हिन्दी)'
-        : 'English';
+        : selectedLanguage === 'gu'
+          ? 'Gujarati (ગુજરાતી)'
+          : selectedLanguage === 'bhb'
+            ? 'Bhili (भीली / ભીલી)'
+            : 'English';
 
   const navItems: NavEntry[] = [
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },

@@ -137,12 +137,12 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Alata"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        headline: ['"Alata"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        title: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        body: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        label: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        sans: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        display: ['"Alata"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        headline: ['"Alata"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        title: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        body: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        label: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        sans: ['"Instrument Sans"', '"Noto Sans Telugu"', '"Noto Sans Gujarati"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
         mono: ['"Source Code Pro"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       transitionDuration: {
