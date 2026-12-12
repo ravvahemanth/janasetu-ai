@@ -19,6 +19,7 @@ import { useConversationStore } from '../../stores/conversationStore';
 import { useDocumentStore } from '../../stores/documentStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import type { FullDocumentAnalysis } from '../../types';
+import { TextReadingPanel } from './TextReadingPanel';
 
 interface Props {
   analysis: FullDocumentAnalysis;
@@ -187,10 +188,15 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
       ? Math.round(((currentSegmentIndex + 1) / segments.length) * 100)
       : 0;
 
+  // Genuine mode switch: Text Mode hides all voice-specific controls and shows TextReadingPanel
+  if (interactionMode === 'text') {
+    return <TextReadingPanel analysis={analysis} />;
+  }
+
   return (
     <div className="space-y-4">
-      {/* Voice Assistant Status Card */}
-      <div className="rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 text-white p-5 shadow-soft">
+      {/* Voice Assistant Status Card (Stitch primary navy — flat, crisp, trustworthy) */}
+      <div className="rounded-2xl bg-light-primary text-white p-5 border border-light-primary">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center">
@@ -230,24 +236,23 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
           </div>
 
           {/* Mode Toggle */}
-          <div className="flex items-center bg-white/10 rounded-lg p-0.5 text-xs">
+          <div
+            className="flex items-center bg-white/10 rounded-lg p-1 text-xs"
+            role="group"
+            aria-label="Assistant mode"
+          >
             <button
+              type="button"
+              aria-pressed="true"
               onClick={() => setInteractionMode('voice')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                interactionMode === 'voice'
-                  ? 'bg-teal-500 text-white'
-                  : 'text-slate-200 hover:bg-white/10'
-              }`}
+              className="px-3 py-1.5 rounded-md font-semibold bg-light-secondary text-white min-h-[34px]"
             >
               Voice Mode
             </button>
             <button
+              type="button"
               onClick={() => setInteractionMode('text')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                interactionMode === 'text'
-                  ? 'bg-teal-500 text-white'
-                  : 'text-slate-200 hover:bg-white/10'
-              }`}
+              className="px-3 py-1.5 rounded-md font-semibold text-slate-200 hover:bg-white/10 transition-colors min-h-[34px]"
             >
               Text Mode
             </button>

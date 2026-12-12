@@ -144,68 +144,77 @@ export const DocumentWorkspace: React.FC = () => {
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4">
       {/* Workspace Header */}
-      <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            to="/dashboard"
-            className="p-2 rounded-xl border border-sand-200 hover:bg-sand-100 text-slate-600 shrink-0"
-            title="Back to Dashboard"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-bold text-navy-900 truncate">
-              {currentDoc.filename}
-            </h1>
-            <p className="text-xs text-slate-500">
-              {currentDoc.document_type} • {currentDoc.page_count} page(s) • Detected: {currentDoc.detected_language}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LanguageSelector
-            showDialect
-            onChange={(lang, dial) => {
-              stopAll();
-              if (analysisByKey[`${docId}:${lang}:${dial}`] === undefined) {
-                void handleAnalyze(lang, dial);
-              }
-            }}
-          />
-
-          <button
-            onClick={() => void handleAnalyze()}
-            disabled={analyzing}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold disabled:opacity-50"
-          >
-            {analyzing ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Sparkles className="w-4 h-4" />
-            )}
-            {analysis ? 'Re-Analyze' : 'Analyze Document'}
-          </button>
-
-          {analysis && (
-            <button
-              onClick={() => void handleExport()}
-              disabled={exporting}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-navy-900 text-xs font-semibold"
-              title="Download simplified report"
+      <div className="bg-white rounded-2xl border border-light-outline-variant shadow-card p-4 space-y-3 overflow-hidden">
+        {/* Top Row: Back + Document Title + Quick Delete */}
+        <div className="flex items-start justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <Link
+              to="/dashboard"
+              className="p-2 rounded-xl border border-light-outline-variant hover:bg-light-surface-container-low text-light-on-surface-variant shrink-0"
+              title="Back to Dashboard"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Report</span>
-            </button>
-          )}
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-base sm:text-lg text-light-primary truncate">
+                {currentDoc.filename}
+              </h1>
+              <p className="text-xs text-light-on-surface-variant truncate">
+                {currentDoc.document_type} • {currentDoc.page_count} page(s) • Detected: {currentDoc.detected_language}
+              </p>
+            </div>
+          </div>
 
           <button
             onClick={() => void handleDelete()}
-            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+            className="p-2 rounded-xl text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/60 transition-colors shrink-0"
             title="Delete document from session"
+            aria-label="Delete document"
           >
             <Trash2 className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Bottom Row: Language Selector + Analyze + Report */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-light-outline-variant/50">
+          <div className="min-w-0 max-w-full">
+            <LanguageSelector
+              showDialect
+              onChange={(lang, dial) => {
+                stopAll();
+                if (analysisByKey[`${docId}:${lang}:${dial}`] === undefined) {
+                  void handleAnalyze(lang, dial);
+                }
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={() => void handleAnalyze()}
+              disabled={analyzing}
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-lg bg-light-secondary hover:opacity-95 text-white text-xs sm:text-sm font-semibold disabled:opacity-50"
+            >
+              {analyzing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4" />
+              )}
+              {analysis ? 'Re-Analyze' : 'Analyze Document'}
+            </button>
+
+            {analysis && (
+              <button
+                onClick={() => void handleExport()}
+                disabled={exporting}
+                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-light-surface-container-low hover:bg-light-surface-container text-light-primary border border-light-outline-variant/60 text-xs font-semibold"
+                title="Download simplified report"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Report</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

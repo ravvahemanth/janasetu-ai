@@ -135,20 +135,20 @@ export const DocumentViewer: React.FC = () => {
       {/* Smart Document Search */}
       <form
         onSubmit={handleSearch}
-        className="px-4 py-2.5 border-b border-sand-200 flex items-center gap-2 bg-white"
+        className="px-4 py-2.5 border-b border-light-outline-variant/70 flex items-center gap-2 bg-white shrink-0"
       >
-        <Search className="w-4 h-4 text-slate-400 shrink-0" />
+        <Search className="w-4 h-4 text-light-on-surface-variant shrink-0" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search inside this document (e.g. deadline, income, penalty)..."
-          className="flex-1 text-xs sm:text-sm bg-transparent focus:outline-none text-navy-900 placeholder:text-slate-400"
+          placeholder="Search document (deadline, income, penalty…)"
+          className="flex-1 min-w-0 text-xs sm:text-sm bg-transparent focus:outline-none text-light-on-surface placeholder:text-light-outline"
         />
         <button
           type="submit"
           disabled={searching}
-          className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sand-100 hover:bg-sand-200 text-navy-900 transition-colors"
+          className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-light-surface-container-low hover:bg-light-surface-container text-light-primary border border-light-outline-variant/60 transition-colors"
         >
           {searching ? 'Searching…' : 'Find'}
         </button>
@@ -192,10 +192,12 @@ export const DocumentViewer: React.FC = () => {
         </div>
       )}
 
-      {/* Page-by-page Processing Status Strip */}
+      {/* Page-by-page Processing Status Strip (clean wrap, no stray scrollbar) */}
       {currentDoc.pages.length > 0 && (
-        <div className="px-4 py-2 bg-sand-50/60 border-b border-sand-200 flex items-center gap-1.5 overflow-x-auto text-[10px]">
-          <span className="font-bold text-slate-500 uppercase shrink-0 mr-1">Pages:</span>
+        <div className="px-4 py-2 bg-light-surface-container-low/70 border-b border-light-outline-variant/70 flex flex-wrap items-center gap-1.5 shrink-0">
+          <span className="text-[11px] font-semibold text-light-on-surface-variant uppercase tracking-wide shrink-0 mr-1">
+            Pages
+          </span>
           {currentDoc.pages.map((pg) => {
             const isActive = pg.page_number === activePage;
             const isOcr = pg.extraction_method === 'ocr';
@@ -205,17 +207,17 @@ export const DocumentViewer: React.FC = () => {
                 key={pg.page_number}
                 onClick={() => setActivePage(pg.page_number)}
                 title={`Page ${pg.page_number} — ${isOcr ? `Tesseract OCR (${pg.ocr_language || 'eng'})` : pg.extraction_method === 'pdf_text' ? 'Native text' : 'No text'} — ${needsReview ? 'Needs Review' : 'Completed'}`}
-                className={`shrink-0 px-2 py-0.5 rounded-full font-semibold border transition-colors ${
+                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                   isActive
-                    ? 'bg-teal-600 text-white border-teal-600'
+                    ? 'bg-light-secondary text-white border-light-secondary'
                     : needsReview
-                      ? 'bg-amber-50 text-amber-800 border-amber-300'
+                      ? 'bg-light-warning-container text-light-warning border-light-warning/40'
                       : isOcr
-                        ? 'bg-sky-50 text-sky-800 border-sky-200'
-                        : 'bg-white text-slate-700 border-sand-200'
+                        ? 'bg-light-surface-container text-light-primary border-light-outline-variant'
+                        : 'bg-white text-light-on-surface border-light-outline-variant hover:border-light-primary'
                 }`}
               >
-                P{pg.page_number}: {isOcr ? 'OCR' : pg.extraction_method === 'pdf_text' ? 'Text' : 'Empty'}
+                Page {pg.page_number} · {isOcr ? 'OCR' : pg.extraction_method === 'pdf_text' ? 'Text' : 'Empty'}
               </button>
             );
           })}

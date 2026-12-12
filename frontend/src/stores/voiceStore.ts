@@ -232,7 +232,36 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
   },
 
   setSelectedVoiceURI: (uri) => set({ selectedVoiceURI: uri }),
-  setInteractionMode: (mode) => set({ interactionMode: mode }),
+  setInteractionMode: (mode) => {
+    const state = get();
+    if (mode === 'text' && state.interactionMode !== 'text') {
+      // Safely pause narration (preserving exact resume position) and stop mic when entering Text Mode
+      browserSTT.stop();
+      const pausedAudio = neuralAudioPlayer.pause();
+      if (!pausedAudio) {
+        playbackToken += 1;
+        browserTTS.stop();
+      }
+      const keepIdx =
+        state.assistantState === 'EXPLAINING' || state.assistantState === 'ANSWERING'
+          ? state.currentSegmentIndex
+          : state.savedResumeIndex;
+      set({
+        interactionMode: 'text',
+        assistantState:
+          state.assistantState === 'EXPLAINING' || state.assistantState === 'ANSWERING'
+            ? 'PAUSED'
+            : state.assistantState === 'LISTENING'
+              ? 'WAITING'
+              : state.assistantState,
+        savedResumeIndex: keepIdx,
+        interimTranscript: '',
+        synthesizing: false,
+      });
+      return;
+    }
+    set({ interactionMode: mode });
+  },
   setAutoExplain: (val) => set({ autoExplain: val }),
   setAssistantState: (assistantState) => set({ assistantState }),
   setInterimTranscript: (interimTranscript) => set({ interimTranscript }),
@@ -565,5 +594,10 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
 
   stopListening: () => {
     browserSTT.stop();
+    set((state) => ({
+      assistantState: state.assistantState === 'LISTENING' ? 'WAITING' : state.assistantState,
+      interimTranscript: '',
+      voiceError: null,
+    }));
   },
 }));

@@ -318,12 +318,20 @@ export const browserSTT: STTProvider = {
 
   stop: () => {
     if (activeRecognition) {
-      try {
-        activeRecognition.stop();
-      } catch {
-        // ignore
-      }
+      const rec = activeRecognition;
       activeRecognition = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try {
+        rec.abort();
+      } catch {
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+      }
     }
   },
 };
