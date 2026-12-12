@@ -1,3 +1,5 @@
+@import './styles/design-tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,26 +7,42 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+    font-family: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+    background-color: #F8F9FF;
+    color: #0B1C30;
   }
 
   body {
-    @apply bg-sand-50 text-navy-900;
+    @apply bg-surface text-on-surface;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Alata', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
   }
 
   /* High contrast accessibility mode */
   .high-contrast {
     filter: contrast(1.12);
   }
+  .high-contrast .bg-surface,
   .high-contrast .bg-sand-50 {
     background-color: #FFFFFF;
   }
+  .high-contrast .text-on-surface-variant,
   .high-contrast .text-slate-500,
   .high-contrast .text-slate-600 {
-    color: #0F172A;
+    color: #0B1C30;
   }
 
-  /* Simple mode accessibility scaling */
+  /* Text scale accessibility settings */
+  .text-scale-large {
+    font-size: 1.07rem;
+  }
+  .text-scale-xlarge {
+    font-size: 1.15rem;
+  }
+
+  /* Simple mode accessibility scaling (>= 44px touch targets) */
   .simple-mode {
     font-size: 1.08rem;
   }
@@ -32,14 +50,28 @@
   .simple-mode a {
     min-height: 44px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-@layer utilities {
-  .glass-header {
-    background: rgba(250, 249, 246, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+/* Crisp flat surface utilities (per Stitch design system — no glassmorphism) */
+.stitch-card {
+  background-color: #FFFFFF;
+  border: 1px solid #C6C5D0;
+  border-radius: 16px;
+}
+
+.stitch-inset {
+  background-color: #EFF4FF;
+  border: 1px solid #DCE9FF;
+  border-radius: 12px;
 }
 
 /* Gentle pulsing waveform for voice assistant */
@@ -64,9 +96,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.18);
+  background: rgba(6, 21, 66, 0.2);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 23, 42, 0.32);
+  background: rgba(6, 21, 66, 0.35);
 }

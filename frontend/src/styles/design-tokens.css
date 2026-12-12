@@ -1,0 +1,71 @@
+/**
+ * Janasetu AI — Canonical Google Stitch Design Tokens
+ * Source: stitch_janasetu_ai_document_platform/janasetu_ai_design_system.md
+ */
+:root {
+  --js-primary: #061542;
+  --js-on-primary: #FFFFFF;
+  --js-primary-container: #1E2B58;
+  --js-on-primary-container: #8793C7;
+
+  --js-secondary: #006A63;
+  --js-on-secondary: #FFFFFF;
+  --js-secondary-container: #99EFE5;
+  --js-on-secondary-container: #006F67;
+
+  --js-tertiary: #0E0062;
+  --js-on-tertiary: #FFFFFF;
+  --js-tertiary-container: #1D009D;
+  --js-on-tertiary-container: #8C87FF;
+
+  --js-error: #BF0715;
+  --js-on-error: #FFFFFF;
+  --js-error-container: #FFDAD6;
+  --js-on-error-container: #93000B;
+
+  --js-warning: #904D00;
+  --js-on-warning: #FFFFFF;
+  --js-warning-container: #FFDCC3;
+  --js-on-warning-container: #2F1500;
+
+  --js-success: #006A63;
+  --js-on-success: #FFFFFF;
+  --js-success-container: #72F7EA;
+  --js-on-success-container: #00201D;
+
+  --js-background: #F8F9FF;
+  --js-on-background: #0B1C30;
+  --js-surface: #F8F9FF;
+  --js-surface-dim: #CBDBF5;
+  --js-surface-lowest: #FFFFFF;
+  --js-surface-low: #EFF4FF;
+  --js-surface-container: #E5EEFF;
+  --js-surface-high: #DCE9FF;
+  --js-surface-highest: #D3E4FE;
+  --js-on-surface: #0B1C30;
+  --js-surface-variant: #E2E1EC;
+  --js-on-surface-variant: #45464F;
+
+  --js-outline: #767680;
+  --js-outline-variant: #C6C5D0;
+  --js-inverse-surface: #213145;
+  --js-inverse-on-surface: #EAF1FF;
+  --js-inverse-primary: #B8C4FB;
+
+  --js-font-display: 'Alata', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --js-font-body: 'Instrument Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --js-font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}

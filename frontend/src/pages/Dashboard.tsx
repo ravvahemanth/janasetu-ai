@@ -1,18 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  FileText,
-  MessageSquare,
-  Trash2,
-  ArrowRight,
-  Globe,
-  ShieldCheck,
-  Eye,
-  Clock,
-} from 'lucide-react';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { StatusBanner } from '../components/common/StatusBanner';
-import { UploadDropzone } from '../components/upload/UploadDropzone';
+import { CameraScannerModal } from '../components/upload/CameraScannerModal';
 import { useConversationStore } from '../stores/conversationStore';
 import { useDocumentStore } from '../stores/documentStore';
 
@@ -21,205 +11,301 @@ export const Dashboard: React.FC = () => {
   const {
     documents,
     health,
-    languages,
-    simpleMode,
-    toggleSimpleMode,
     fetchDocuments,
     deleteDocument,
+    uploadScannedPages,
+    loadSample,
     error,
     clearError,
   } = useDocumentStore();
   const { recentConversations, fetchRecentConversations } = useConversationStore();
+
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
 
   useEffect(() => {
     void fetchDocuments();
     void fetchRecentConversations();
   }, [fetchDocuments, fetchRecentConversations]);
 
+  const handleLoadDemo = async () => {
+    setLoadingSample(true);
+    try {
+      const doc = await loadSample('v1');
+      navigate(`/workspace/${doc.doc_id}`);
+    } finally {
+      setLoadingSample(false);
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="p-4 md:p-8 max-w-[1180px] mx-auto space-y-8">
+      {/* Welcome Header (exact Stitch dashboard/code.html structure, real state) */}
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
-            Your Document Hub
+          <h1 className="font-headline text-[26px] md:text-[28px] leading-[36px] text-light-on-surface">
+            Your Document Dashboard
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Upload an official notice, pick your language, and listen to a clear spoken explanation.
+          <p className="text-[14px] text-light-on-surface-variant mt-1">
+            Upload, scan, and listen to official notices in Telugu, Hindi, or English.
           </p>
         </div>
-        <LanguageSelector showDialect />
-      </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguageSelector />
+          <Link
+            to="/voice-assistant"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-light-primary text-light-on-primary text-[13px] font-semibold hover:bg-light-primary-container transition-colors duration-120"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              mic
+            </span>
+            <span>Voice Help</span>
+          </Link>
+        </div>
+      </section>
 
-      {/* Gemini Key Status Warning */}
       {health && !health.gemini_configured && (
         <StatusBanner
           variant="warning"
           title="Gemini API key not configured on backend"
-          message="Upload, PDF text extraction, page previews, and document search already work. To enable AI explanations, summaries, Q&A, eligibility checking, and comparison, set GEMINI_API_KEY in backend/.env and restart the server. Janasetu AI never fabricates fake AI answers."
-          actionLink={{ label: 'Open setup instructions →', to: '/settings' }}
+          message="Upload, OCR, preview, and search work. Add GEMINI_API_KEY in backend/.env to enable AI summaries, Q&A, eligibility checks, and comparison."
+          actionLink={{ label: 'View setup instructions →', to: '/settings' }}
         />
       )}
 
       {error && <StatusBanner variant="error" message={error} onDismiss={clearError} />}
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <UploadDropzone
-            onUploaded={(doc) => navigate(`/workspace/${doc.doc_id}`)}
-          />
-
-          {/* Recent Documents */}
-          <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-teal-600" />
-                Recent Session Documents
-              </h2>
-              <span className="text-xs text-slate-500">{documents.length} active</span>
+      {/* Primary Action Cards: Upload & Camera Scanner (exact Stitch layout) */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+                upload_file
+              </span>
             </div>
-
-            {documents.length === 0 ? (
-              <p className="text-sm text-slate-500 py-8 text-center">
-                No documents uploaded yet. Upload a PDF/image above or try our sample scholarship notification.
+            <div>
+              <h2 className="font-title text-[18px] font-semibold text-light-on-surface">
+                Upload a Document
+              </h2>
+              <p className="text-[14px] text-light-on-surface-variant mt-1">
+                Upload PDF notices, scholarship letters, bank forms, or scanned images (JPG/PNG).
               </p>
-            ) : (
-              <div className="space-y-3">
-                {documents.map((doc) => (
-                  <div
-                    key={doc.doc_id}
-                    className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-sand-50/70 border border-sand-200 hover:border-teal-300 transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              to="/upload"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-light-secondary text-light-on-secondary text-[14px] font-semibold hover:opacity-95 transition-opacity"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                add_circle
+              </span>
+              <span>Upload PDF or File</span>
+            </Link>
+            <button
+              type="button"
+              disabled={loadingSample}
+              onClick={() => void handleLoadDemo()}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-primary text-[13px] font-semibold hover:bg-light-surface-container-low disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                play_circle
+              </span>
+              <span>{loadingSample ? 'Loading…' : 'Try Demo Notice'}</span>
+            </button>
+          </div>
+        </article>
+
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+                photo_camera
+              </span>
+            </div>
+            <div>
+              <h2 className="font-title text-[18px] font-semibold text-light-on-surface">
+                Scan with Camera
+              </h2>
+              <p className="text-[14px] text-light-on-surface-variant mt-1">
+                Capture one or more pages directly with your camera. Built-in OCR extracts English, Hindi &amp; Telugu text.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-light-primary text-light-on-primary text-[14px] font-semibold hover:bg-light-primary-container transition-colors"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                document_scanner
+              </span>
+              <span>Open Live Scanner</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      {/* Quick Access AI Tools */}
+      <section className="space-y-3">
+        <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
+          Quick AI Tools
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { to: '/voice-assistant', label: 'Voice AI', icon: 'graphic_eq' },
+            { to: '/ask-ai', label: 'Ask AI', icon: 'forum' },
+            { to: '/eligibility', label: 'Eligibility', icon: 'verified_user' },
+            { to: '/action-planner', label: 'Action Plan', icon: 'event_available' },
+            { to: '/risk-analysis', label: 'Risk Alerts', icon: 'gpp_maybe' },
+            { to: '/document-comparison', label: 'Compare Docs', icon: 'compare' },
+          ].map((tool) => (
+            <Link
+              key={tool.to}
+              to={tool.to}
+              className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-4 flex flex-col items-start gap-2 hover:border-light-secondary transition-colors min-h-[84px]"
+            >
+              <span className="material-symbols-outlined text-light-secondary text-[22px]" aria-hidden="true">
+                {tool.icon}
+              </span>
+              <span className="text-[13px] font-semibold text-light-primary">
+                {tool.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Recent Documents & Recent Activity */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-title text-[18px] font-semibold text-light-on-surface">
+              Recent Session Documents
+            </h2>
+            <span className="font-mono text-[12px] text-light-on-surface-variant">
+              {documents.length} active
+            </span>
+          </div>
+
+          {documents.length === 0 ? (
+            <div className="rounded-xl bg-light-surface-container-low border border-light-surface-container-high p-8 text-center space-y-2">
+              <span className="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">
+                folder_open
+              </span>
+              <p className="text-[14px] font-semibold text-light-primary">
+                No documents uploaded in this session yet
+              </p>
+              <p className="text-[13px] text-light-on-surface-variant">
+                Upload a PDF/photo or click <strong>Try Demo Notice</strong> above to start.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {documents.map((doc) => (
+                <div
+                  key={doc.doc_id}
+                  className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-light-surface border border-light-outline-variant hover:border-light-primary transition-colors"
+                >
+                  <div className="min-w-0 flex-1 flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        description
+                      </span>
+                    </div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/workspace/${doc.doc_id}`}
-                          className="font-bold text-sm text-navy-900 hover:text-teal-700 truncate"
+                          className="font-semibold text-[14px] text-light-primary hover:text-light-secondary truncate"
                         >
                           {doc.filename}
                         </Link>
                         {doc.is_sample && (
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                          <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
                             Demo
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {doc.document_type} • {doc.page_count} page(s) • {doc.detected_language}
+                      <p className="text-[12px] text-light-on-surface-variant mt-0.5">
+                        {doc.document_type} · {doc.page_count} page(s) · {doc.detected_language}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Link
-                        to={`/workspace/${doc.doc_id}`}
-                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"
-                      >
-                        Open
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                      <button
-                        onClick={() => void deleteDocument(doc.doc_id)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                        title="Delete document from session"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Accessibility Card */}
-          <div className="bg-gradient-to-br from-navy-900 to-teal-900 text-white rounded-2xl p-5 shadow-soft">
-            <h3 className="font-bold text-base flex items-center gap-2 mb-2">
-              <Eye className="w-4 h-4 text-teal-300" />
-              Accessibility & Simple Mode
-            </h3>
-            <p className="text-xs text-slate-200 leading-relaxed mb-4">
-              Bigger buttons, larger readable text, and simplified navigation for first-time smartphone users and elders.
-            </p>
-            <button
-              onClick={toggleSimpleMode}
-              className={`w-full py-2.5 rounded-xl font-bold text-sm transition-colors ${
-                simpleMode
-                  ? 'bg-emerald-400 text-navy-950'
-                  : 'bg-white text-navy-900 hover:bg-sand-100'
-              }`}
-            >
-              {simpleMode ? 'Simple Mode is ON' : 'Turn On Simple Mode'}
-            </button>
-          </div>
-
-          {/* Recent Conversations */}
-          <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-5">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2 mb-3">
-              <MessageSquare className="w-4 h-4 text-teal-600" />
-              Recent Conversations
-            </h3>
-            {recentConversations.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                Ask questions inside any document to see your conversation history here.
-              </p>
-            ) : (
-              <div className="space-y-2.5">
-                {recentConversations.slice(0, 5).map((conv) => (
-                  <Link
-                    key={conv.conversation_id}
-                    to={`/workspace/${conv.doc_id}`}
-                    className="block p-3 rounded-xl bg-sand-50 hover:bg-teal-50/60 border border-sand-200 transition-colors"
-                  >
-                    <p className="text-xs font-bold text-navy-900 truncate">
-                      {conv.document_name}
-                    </p>
-                    <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
-                      {conv.last_message}
-                    </p>
-                    <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {conv.message_count} messages
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Supported Languages Quick View */}
-          <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-5">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2 mb-3">
-              <Globe className="w-4 h-4 text-teal-600" />
-              Languages Supported
-            </h3>
-            <ul className="space-y-2 text-xs">
-              {languages.map((lang) => (
-                <li key={lang.code} className="flex items-center justify-between">
-                  <span className="font-medium text-navy-900">
-                    {lang.name} <span className="text-slate-400">({lang.native_name})</span>
-                  </span>
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      lang.text_support === 'full'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    {lang.text_support === 'full' ? 'Full + Voice*' : 'Text/Glossary'}
-                  </span>
-                </li>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={`/workspace/${doc.doc_id}`}
+                      className="inline-flex items-center gap-1 px-3.5 py-2 min-h-[40px] rounded-lg bg-light-secondary text-light-on-secondary text-[13px] font-semibold hover:opacity-95"
+                    >
+                      Open
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => void deleteDocument(doc.doc_id)}
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/60 transition-colors"
+                      title="Delete document from session"
+                      aria-label={`Delete ${doc.filename}`}
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        delete
+                      </span>
+                    </button>
+                  </div>
+                </div>
               ))}
-            </ul>
-            <p className="text-[10px] text-slate-400 mt-3 flex items-start gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              *Voice output availability depends on browser/OS installed language voices.
-            </p>
-          </div>
+            </div>
+          )}
         </div>
-      </div>
+
+        <div className="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 space-y-4">
+          <h2 className="font-title text-[18px] font-semibold text-light-on-surface">
+            Recent Conversations
+          </h2>
+
+          {recentConversations.length === 0 ? (
+            <p className="text-[13px] text-light-on-surface-variant">
+              Ask questions about any document in Ask AI or Voice Assistant to see your session history here.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {recentConversations.slice(0, 5).map((conv) => (
+                <Link
+                  key={conv.conversation_id}
+                  to={`/workspace/${conv.doc_id}`}
+                  className="block p-3.5 rounded-xl bg-light-surface border border-light-outline-variant hover:border-light-secondary transition-colors"
+                >
+                  <p className="text-[13px] font-semibold text-light-primary truncate">
+                    {conv.document_name}
+                  </p>
+                  <p className="text-[12px] text-light-on-surface-variant line-clamp-2 mt-1">
+                    {conv.last_message}
+                  </p>
+                  <p className="text-[11px] font-mono text-light-on-surface-variant/80 mt-1.5">
+                    {conv.message_count} messages
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <CameraScannerModal
+        open={scannerOpen}
+        consent={consent}
+        onConsentChange={setConsent}
+        onClose={() => setScannerOpen(false)}
+        onUploadPages={async (files, givenConsent) => {
+          const doc = await uploadScannedPages(files, givenConsent, 'Scanned_Document');
+          navigate(`/workspace/${doc.doc_id}`);
+        }}
+      />
     </div>
   );
 };

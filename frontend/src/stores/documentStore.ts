@@ -24,6 +24,7 @@ interface DocumentState {
   selectedDialect: string;
   simpleMode: boolean;
   highContrast: boolean;
+  textScale: 'normal' | 'large' | 'xlarge';
   activePage: number;
   highlightTarget: HighlightTarget | null;
   loading: boolean;
@@ -44,6 +45,7 @@ interface DocumentState {
   setLanguage: (code: string, dialect?: string) => void;
   toggleSimpleMode: () => void;
   toggleHighContrast: () => void;
+  setTextScale: (scale: 'normal' | 'large' | 'xlarge') => void;
   setActivePage: (page: number) => void;
   setHighlightTarget: (target: HighlightTarget | null) => void;
   clearError: () => void;
@@ -59,6 +61,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   selectedDialect: '',
   simpleMode: localStorage.getItem('janasetu_simple') === 'true',
   highContrast: localStorage.getItem('janasetu_contrast') === 'true',
+  textScale: (localStorage.getItem('janasetu_text_scale') as 'normal' | 'large' | 'xlarge') || 'normal',
   activePage: 1,
   highlightTarget: null,
   loading: false,
@@ -220,6 +223,11 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       localStorage.setItem('janasetu_contrast', String(next));
       return { highContrast: next };
     });
+  },
+
+  setTextScale: (scale) => {
+    localStorage.setItem('janasetu_text_scale', scale);
+    set({ textScale: scale });
   },
 
   setActivePage: (page) => set({ activePage: page }),

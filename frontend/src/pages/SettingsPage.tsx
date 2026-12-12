@@ -22,8 +22,12 @@ export const SettingsPage: React.FC = () => {
     health,
     simpleMode,
     highContrast,
+    textScale,
+    selectedLanguage,
+    setLanguage,
     toggleSimpleMode,
     toggleHighContrast,
+    setTextScale,
     clearSession,
     fetchHealth,
   } = useDocumentStore();
@@ -295,8 +299,57 @@ export const SettingsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-sand-200 shadow-card p-6 space-y-4">
         <h2 className="text-base font-bold text-navy-900 flex items-center gap-2">
           <Eye className="w-5 h-5 text-teal-600" />
-          Accessibility
+          Accessibility & Language Preferences
         </h2>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-sand-100">
+          <div>
+            <p className="font-semibold text-sm text-navy-900">Preferred Explanation Language</p>
+            <p className="text-xs text-slate-500">
+              Independent from Voice Output language selected in the Neural Voice card above.
+            </p>
+          </div>
+          <select
+            aria-label="Preferred explanation language"
+            value={selectedLanguage}
+            onChange={(e) => setLanguage(e.target.value, '')}
+            className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-xs font-semibold text-primary min-h-[40px]"
+          >
+            <option value="en">English</option>
+            <option value="te">Telugu (తెలుగు)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="gon">Gondi (Experimental)</option>
+            <option value="lmn">Lambadi (Experimental)</option>
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-sand-100">
+          <div>
+            <p className="font-semibold text-sm text-navy-900">Text Size</p>
+            <p className="text-xs text-slate-500">Adjust reading comfort across the entire platform.</p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {(
+              [
+                { id: 'normal', label: 'Normal' },
+                { id: 'large', label: 'Large' },
+                { id: 'xlarge', label: 'Extra Large' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() => setTextScale(opt.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border min-h-[38px] ${
+                  textScale === opt.id
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface-low text-primary border-outline-variant/60'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-sand-100">
           <div>
             <p className="font-semibold text-sm text-navy-900">Simple Mode</p>
