@@ -1,6 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
 
     gemini_api_key: str = ""
+    gemini_api_key_2: str = ""
+    gemini_api_key_3: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    gemini_fallback_model: str = ""
     gemini_embedding_model: str = "text-embedding-004"
 
     sarvam_api_key: str = ""
@@ -45,8 +48,23 @@ class Settings(BaseSettings):
         return self.max_upload_size_mb * 1024 * 1024
 
     @property
+    def gemini_api_keys(self) -> List[Tuple[str, str]]:
+        """Return ordered, deduplicated (key_id, key_value) pairs without exposing values."""
+        seen = set()
+        result: List[Tuple[str, str]] = []
+        for idx, raw in enumerate(
+            (self.gemini_api_key, self.gemini_api_key_2, self.gemini_api_key_3),
+            start=1,
+        ):
+            val = (raw or "").strip()
+            if val and val not in seen:
+                seen.add(val)
+                result.append((f"key_{idx}", val))
+        return result
+
+    @property
     def gemini_configured(self) -> bool:
-        return bool(self.gemini_api_key and self.gemini_api_key.strip())
+        return bool(self.gemini_api_keys)
 
     @property
     def sarvam_configured(self) -> bool:
