@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "mobileNavDrawer": "PASSED",
+    "uploadFileInput": "PASSED (1 input(s))",
+    "seedSample": "PASSED",
+    "analyzeAndRiskCards": "PASSED",
+    "riskFilters": "PASSED",
+    "workspaceLoaded": "PASSED",
+    "voiceMobileTabs": "TABS NOT VISIBLE",
+    "voiceTextModeSwitch": "NOT VISIBLE",
+    "askAiComposerVisible": "PASSED",
+    "actionPlannerAddTask": "BUTTON NOT FOUND",
+    "comparisonLoaded": "PASSED",
+    "settingsDarkMode": "PASSED"
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "overflowIssues": []
+}
