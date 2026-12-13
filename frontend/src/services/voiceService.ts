@@ -356,6 +356,10 @@ export function isContinueCommand(text: string): boolean {
   return triggers.some((t) => norm === t || norm.includes(t));
 }
 
+export function hasGujaratiUnicode(text: string): boolean {
+  return /[\u0A80-\u0AFF]/.test(text || '');
+}
+
 export function getBcp47ForLanguage(langCode: string): string {
   switch (langCode) {
     case 'te':
@@ -364,6 +368,11 @@ export function getBcp47ForLanguage(langCode: string): string {
     case 'hi':
     case 'hi-IN':
       return 'hi-IN';
+    case 'gu':
+    case 'gu-IN':
+      return 'gu-IN';
+    case 'bhb':
+      return '';
     case 'gon':
       return 'hi-IN';
     case 'lmn':

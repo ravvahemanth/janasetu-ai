@@ -69,6 +69,8 @@ def detect_script_language(text: str) -> str:
 def classify_document_heuristic(text: str, filename: str = "") -> str:
     """Quick keyword classification before full AI analysis."""
     hay = f"{filename} {text[:3500]}".lower()
+    if any(k in hay for k in ["leave and license", "rental agreement", "lease agreement", "landlord", "tenant"]):
+        return "Legal Document"
     if any(k in hay for k in ["scholarship", "stipend", "post-matric", "pre-matric", "fellowship", "tuition"]):
         return "Scholarship Notification"
     if any(k in hay for k in ["welfare", "scheme", "subsidy", "yojana", "beneficiary", "ration", "pension", "pm-kisan"]):

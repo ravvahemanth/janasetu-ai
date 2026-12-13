@@ -123,9 +123,11 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
   },
 
   getSpeakersForLang: (langCode) => {
+    if (langCode === 'bhb' || langCode === 'gon' || langCode === 'lmn') return [];
     const caps = get().capabilities;
     if (!caps?.speakers) return [];
     const bcp47 = getBcp47ForLanguage(langCode);
+    if (!bcp47) return [];
     return caps.speakers[bcp47] || [];
   },
 
@@ -147,10 +149,10 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
 
   previewSelectedVoice: async (langCode, speakerId) => {
     const caps = get().capabilities;
-    if (langCode === 'gon' || langCode === 'lmn') {
+    if (langCode === 'bhb' || langCode === 'gon' || langCode === 'lmn') {
       set({
         voiceError:
-          'Native speech is not available for this tribal language. Please select Telugu, Hindi, or English.',
+          'Native speech is not available for this experimental language. Please select Telugu, Hindi, Gujarati, or English.',
       });
       return;
     }

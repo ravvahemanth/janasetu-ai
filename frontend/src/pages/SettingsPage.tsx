@@ -116,19 +116,28 @@ export const SettingsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div
             className={`rounded-xl border p-4 ${
-              health?.gemini_configured
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-amber-50 border-amber-200'
+              health === null
+                ? 'bg-sand-50 border-sand-200'
+                : health.gemini_configured
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-amber-50 border-amber-200'
             }`}
           >
             <div className="flex items-center gap-2 font-bold">
-              {health?.gemini_configured ? (
+              {health === null ? (
+                <Loader2 className="w-4 h-4 text-slate-500 animate-spin" />
+              ) : health.gemini_configured ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               ) : (
                 <AlertTriangle className="w-4 h-4 text-amber-700" />
               )}
               <span>
-                Gemini API: {health?.gemini_configured ? 'Connected' : 'Key Not Configured'}
+                Gemini API:{' '}
+                {health === null
+                  ? 'Checking…'
+                  : health.gemini_configured
+                    ? 'Connected'
+                    : 'Key Not Configured'}
               </span>
             </div>
             <p className="text-xs text-slate-700 mt-1">
@@ -138,22 +147,28 @@ export const SettingsPage: React.FC = () => {
 
           <div
             className={`rounded-xl border p-4 ${
-              health?.sarvam_configured || capabilities?.sarvam_configured
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-amber-50 border-amber-200'
+              health === null && !capabilities
+                ? 'bg-sand-50 border-sand-200'
+                : health?.sarvam_configured || capabilities?.sarvam_configured
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-amber-50 border-amber-200'
             }`}
           >
             <div className="flex items-center gap-2 font-bold">
-              {health?.sarvam_configured || capabilities?.sarvam_configured ? (
+              {health === null && !capabilities ? (
+                <Loader2 className="w-4 h-4 text-slate-500 animate-spin" />
+              ) : health?.sarvam_configured || capabilities?.sarvam_configured ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               ) : (
                 <AlertTriangle className="w-4 h-4 text-amber-700" />
               )}
               <span>
                 Sarvam TTS:{' '}
-                {health?.sarvam_configured || capabilities?.sarvam_configured
-                  ? 'Connected'
-                  : 'Key Not Configured'}
+                {health === null && !capabilities
+                  ? 'Checking…'
+                  : health?.sarvam_configured || capabilities?.sarvam_configured
+                    ? 'Connected'
+                    : 'Key Not Configured'}
               </span>
             </div>
             <p className="text-xs text-slate-700 mt-1">
@@ -163,24 +178,37 @@ export const SettingsPage: React.FC = () => {
 
           <div
             className={`rounded-xl border p-4 ${
-              health?.ocr_available
-                ? 'bg-emerald-50 border-emerald-200'
-                : 'bg-sand-50 border-sand-200'
+              health === null
+                ? 'bg-sand-50 border-sand-200'
+                : health.ocr_available
+                  ? 'bg-emerald-50 border-emerald-200'
+                  : 'bg-sand-50 border-sand-200'
             }`}
           >
             <div className="flex items-center gap-2 font-bold">
-              {health?.ocr_available ? (
+              {health === null ? (
+                <Loader2 className="w-4 h-4 text-slate-500 animate-spin" />
+              ) : health.ocr_available ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               ) : (
                 <AlertTriangle className="w-4 h-4 text-slate-500" />
               )}
-              <span>Tesseract OCR: {health?.ocr_available ? 'Available' : 'Not Installed'}</span>
+              <span>
+                Tesseract OCR:{' '}
+                {health === null
+                  ? 'Checking…'
+                  : health.ocr_available
+                    ? 'Available'
+                    : 'Not Installed'}
+              </span>
             </div>
-            <p className="text-xs text-slate-600 mt-1">{health?.ocr_status}</p>
+            <p className="text-xs text-slate-600 mt-1">
+              {health === null ? 'Connecting to backend…' : health.ocr_status}
+            </p>
           </div>
         </div>
 
-        {!health?.gemini_configured && (
+        {health !== null && !health.gemini_configured && (
           <div className="rounded-xl bg-navy-900 text-slate-100 p-4 text-xs leading-relaxed space-y-2">
             <p className="font-bold text-teal-300">How to enable Gemini AI (Free Tier):</p>
             <ol className="list-decimal pl-5 space-y-1">
@@ -379,6 +407,8 @@ export const SettingsPage: React.FC = () => {
             <option value="en">English</option>
             <option value="te">Telugu (తెలుగు)</option>
             <option value="hi">Hindi (हिन्दी)</option>
+            <option value="gu">Gujarati (ગુજરાતી)</option>
+            <option value="bhb">Bhili (Experimental)</option>
             <option value="gon">Gondi (Experimental)</option>
             <option value="lmn">Lambadi (Experimental)</option>
           </select>
@@ -502,6 +532,8 @@ export const SettingsPage: React.FC = () => {
             >
               <option value="te">Telugu</option>
               <option value="hi">Hindi</option>
+              <option value="gu">Gujarati</option>
+              <option value="bhb">Bhili (Experimental)</option>
               <option value="gon">Gondi (Experimental)</option>
               <option value="lmn">Lambadi (Experimental)</option>
             </select>
