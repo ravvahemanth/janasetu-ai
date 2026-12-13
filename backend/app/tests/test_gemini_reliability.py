@@ -3,16 +3,18 @@
 import asyncio
 import logging
 import time
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
 
+from app.core.config import Settings
 from app.services.ai_service import AIServiceError, GeminiService
 
 
-def _fake_settings(keys=("k1-secret-val", "", ""), model="gemini-2.5-flash", fallback=""):
+def _fake_settings(keys=("k1-secret-val", "", ""), model="gemini-3.5-flash-lite", fallback=""):
     k1, k2, k3 = keys
     pairs = []
     seen = set()
@@ -144,21 +146,21 @@ async def test_fallback_model_succeeds_after_primary_503():
 
     async def fake_post(url, headers=None, json=None):
         models_seen.append(url)
-        if "gemini-2.5-flash:" in url:
+        if "gemini-3.5-flash-lite:" in url:
             return _mock_response(503)
         return _mock_response(200, "Fallback model answer")
 
     with (
         patch(
             "app.services.ai_service.get_settings",
-            return_value=_fake_settings(("k1", "", ""), model="gemini-2.5-flash", fallback="gemini-2.0-flash"),
+            return_value=_fake_settings(("k1", "", ""), model="gemini-3.5-flash-lite", fallback="gemini-2.0-flash"),
         ),
         patch("app.services.ai_service.asyncio.sleep", new_callable=AsyncMock),
         patch("httpx.AsyncClient.post", side_effect=fake_post),
     ):
         result = await svc.generate_text("test fallback")
         assert result == "Fallback model answer"
-        assert any("gemini-2.5-flash" in u for u in models_seen)
+        assert any("gemini-3.5-flash-lite" in u for u in models_seen)
         assert any("gemini-2.0-flash" in u for u in models_seen)
 
 
@@ -192,3 +194,54 @@ async def test_cooldown_recovery_and_concurrent_requests():
         results = await asyncio.gather(*(svc.generate_text(f"q{i}") for i in range(6)))
         assert results == ["OK"] * 6
         assert post_mock.call_count == 6
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status_code", [500, 504])
+async def test_500_and_504_retry_and_recover(status_code):
+    svc = GeminiService()
+    responses = [_mock_response(status_code), _mock_response(200, f"Recovered {status_code}")]
+    post_mock = AsyncMock(side_effect=responses)
+
+    with (
+        patch("app.services.ai_service.get_settings", return_value=_fake_settings(("k1", "", ""))),
+        patch("app.services.ai_service.asyncio.sleep", new_callable=AsyncMock),
+        patch("httpx.AsyncClient.post", post_mock),
+    ):
+        result = await svc.generate_text("hello")
+        assert result == f"Recovered {status_code}"
+        assert post_mock.call_count == 2
+        assert svc._health["key_1"].disabled is False
+
+
+def test_default_model_and_no_retired_gemini_2_5_flash_in_active_code():
+    # Default config without env override must point to gemini-3.5-flash-lite
+    default_settings = Settings(_env_file=None)
+    assert default_settings.gemini_model == "gemini-3.5-flash-lite"
+
+    repo_root = Path(__file__).resolve().parents[3]
+    retired = "gemini-2.5-flash"
+    hits = []
+
+    scan_paths = [
+        repo_root / "backend" / "app",
+        repo_root / "frontend" / "src",
+        repo_root / "backend" / ".env.example",
+        repo_root / ".env.example",
+    ]
+    for path in scan_paths:
+        if path.is_file():
+            content = path.read_text(encoding="utf-8", errors="ignore")
+            if retired in content:
+                hits.append(str(path.relative_to(repo_root)))
+        elif path.is_dir():
+            for child in path.rglob("*"):
+                if not child.is_file() or child.suffix not in {".py", ".ts", ".tsx", ".env", ".example"}:
+                    continue
+                if "tests" in child.parts:
+                    continue
+                content = child.read_text(encoding="utf-8", errors="ignore")
+                if retired in content:
+                    hits.append(str(child.relative_to(repo_root)))
+
+    assert hits == [], f"Retired {retired} reference found in active code: {hits}"

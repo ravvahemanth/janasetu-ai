@@ -141,7 +141,7 @@ export const SettingsPage: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-slate-700 mt-1">
-              Model: <code>{health?.gemini_model || 'gemini-2.5-flash'}</code>
+              Model: <code>{health?.gemini_model || 'Checking…'}</code>
             </p>
           </div>
 

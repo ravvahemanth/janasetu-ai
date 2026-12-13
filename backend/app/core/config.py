@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_api_key_2: str = ""
     gemini_api_key_3: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_fallback_model: str = ""
     gemini_embedding_model: str = "text-embedding-004"
 
