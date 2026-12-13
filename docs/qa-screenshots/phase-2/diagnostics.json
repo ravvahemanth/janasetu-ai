@@ -1,0 +1,44 @@
+{
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "brokenImages": [],
+  "overflowIssues": [
+    {
+      "label": "01-landing-tablet",
+      "scrollWidth": 838,
+      "innerWidth": 768
+    }
+  ],
+  "interactions": {
+    "seedSample": "OK",
+    "actionPlannerAddTask": "BUTTON NOT FOUND",
+    "cleanup": "OK"
+  },
+  "screenshots": [
+    "01-landing-desktop-light.png",
+    "02-dashboard-desktop-light.png",
+    "03-upload-desktop-light.png",
+    "04-workspace-desktop-light.png",
+    "05-ask-ai-desktop-light.png",
+    "06-voice-assistant-desktop-light.png",
+    "07-eligibility-desktop-light.png",
+    "08-action-planner-desktop-light.png",
+    "09-risk-analysis-desktop-light.png",
+    "10-document-comparison-desktop-light.png",
+    "11-settings-desktop-light.png",
+    "02-dashboard-desktop-dark.png",
+    "05-ask-ai-desktop-dark.png",
+    "09-risk-analysis-desktop-dark.png",
+    "10-document-comparison-desktop-dark.png",
+    "08-action-planner-desktop-dark.png",
+    "01-landing-tablet.png",
+    "02-dashboard-tablet.png",
+    "10-document-comparison-tablet.png",
+    "01-landing-mobile.png",
+    "02-dashboard-mobile.png",
+    "05-ask-ai-mobile.png",
+    "08-action-planner-mobile.png",
+    "10-document-comparison-mobile.png"
+  ]
+}
