@@ -1,18 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Bookmark,
-  Headphones,
-  Loader2,
-  Mic,
-  MicOff,
-  Pause,
-  Play,
-  RotateCcw,
-  Send,
-  Square,
-  Volume2,
-  AlertCircle,
-} from 'lucide-react';
 import { documentService } from '../../services/documentService';
 import { browserTTS, isContinueCommand } from '../../services/voiceService';
 import { useConversationStore } from '../../stores/conversationStore';
@@ -20,10 +6,30 @@ import { useDocumentStore } from '../../stores/documentStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import type { FullDocumentAnalysis } from '../../types';
 import { TextReadingPanel } from './TextReadingPanel';
+import { VoiceControls } from './VoiceControls';
+import { VoiceConversationTranscript } from './VoiceConversationTranscript';
+import { VoiceVisualization } from './VoiceVisualization';
 
 interface Props {
   analysis: FullDocumentAnalysis;
 }
+
+const DEFAULT_SUGGESTIONS = [
+  'What is the application deadline?',
+  'How much financial assistance is available?',
+  'What documents are required?',
+  'Who is eligible for this scheme?',
+];
+
+const LANG_DISPLAY: Record<string, string> = {
+  en: 'English',
+  te: 'Telugu (తెలుగు)',
+  hi: 'Hindi (हिन्दी)',
+  gu: 'Gujarati (ગુજરાતી)',
+  bhb: 'Bhili (भीली / ભીલી)',
+  gon: 'Gondi',
+  lmn: 'Lambadi',
+};
 
 export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
   const { currentDoc, selectedLanguage, selectedDialect, setHighlightTarget } =
@@ -32,7 +38,6 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
   const {
     assistantState,
     segments,
-    currentSegmentIndex,
     savedResumeIndex,
     lastSpokenAnswer,
     interimTranscript,
@@ -68,12 +73,17 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
 
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [textInput, setTextInput] = useState('');
-  const [loadingScript, setLoadingScript] = useState(false);
 
   const docId = currentDoc?.doc_id || '';
   const messages = messagesByDoc[docId] || [];
   const followUps = followUpsByDoc[docId] || [];
-  const isTribalLang = selectedLanguage === 'gon' || selectedLanguage === 'lmn';
+  const suggestions = followUps.length > 0 ? followUps.slice(0, 4) : DEFAULT_SUGGESTIONS;
+
+  const voiceUnsupported =
+    selectedLanguage === 'gon' || selectedLanguage === 'lmn' || selectedLanguage === 'bhb';
+  const voiceBrowserDependent = selectedLanguage === 'gu';
+  const langLabel = LANG_DISPLAY[selectedLanguage] || selectedLanguage;
+
   const neuralSpeakers = getSpeakersForLang(selectedLanguage);
   const activeSpeakerId = getActiveSpeakerId(selectedLanguage);
 
@@ -81,11 +91,8 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
     if (!capabilities) void fetchCapabilities();
   }, [capabilities, fetchCapabilities]);
 
-  // Load browser voices
   useEffect(() => {
-    const loadVoices = () => {
-      setVoices(browserTTS.getVoices());
-    };
+    const loadVoices = () => setVoices(browserTTS.getVoices());
     loadVoices();
     if (browserTTS.isSupported()) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -97,11 +104,9 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
     };
   }, []);
 
-  // Load structured narration segments whenever analysis changes
   useEffect(() => {
     if (!docId || !analysis) return;
     let active = true;
-    setLoadingScript(true);
     documentService
       .getNarrationScript(docId, analysis.language)
       .then((res) => {
@@ -118,478 +123,251 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
             },
           ]);
         }
-      })
-      .finally(() => {
-        if (active) setLoadingScript(false);
       });
     return () => {
       active = false;
     };
-  }, [docId, analysis.language, analysis.narration_script, setSegments]);
+  }, [docId, analysis, setSegments]);
 
-  const handleUserUtterance = async (utterance: string, fromVoice: boolean) => {
-    const cleaned = utterance.trim();
-    if (!cleaned || !docId) return;
+  const handleSubmitQuestion = async (rawQuestion: string, isVoice = false) => {
+    const q = rawQuestion.trim();
+    if (!q || !docId || asking) return;
+    setTextInput('');
 
-    // Signature Feature: Saying "CONTINUE" resumes exact narration position!
-    if (isContinueCommand(cleaned) && (savedResumeIndex !== null || segments.length > 0)) {
-      const resumeIdx = savedResumeIndex !== null ? savedResumeIndex : currentSegmentIndex;
-      resumeNarration(selectedLanguage);
-      if (fromVoice) {
-        setVoiceError(null);
+    if (isContinueCommand(q)) {
+      if (savedResumeIndex !== null) {
+        resumeNarration(selectedLanguage);
+      } else {
+        startNarrationFrom(0, selectedLanguage);
       }
       return;
     }
 
     setAssistantState('THINKING');
+    setVoiceError(null);
     const res = await askQuestion({
       docId,
-      question: cleaned,
+      question: q,
       language: selectedLanguage,
       dialect: selectedDialect || undefined,
-      isVoice: fromVoice,
+      isVoice,
     });
 
-    if (res) {
-      if (res.citations?.length > 0) {
-        setHighlightTarget({
-          pageNumber: res.citations[0].page_number,
-          paragraphIndex: res.citations[0].paragraph_index,
-          excerpt: res.citations[0].excerpt,
-        });
-      }
+    if (res && !voiceUnsupported) {
       speakAnswer(res.spoken_answer || res.answer, selectedLanguage);
     } else {
       setAssistantState('WAITING');
     }
   };
 
-  const handleTextSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!textInput.trim()) return;
-    const q = textInput;
-    setTextInput('');
-    void handleUserUtterance(q, false);
+  const handleMicClick = () => {
+    if (voiceUnsupported) return;
+    if (assistantState === 'LISTENING') {
+      stopListening();
+      return;
+    }
+    if (assistantState === 'EXPLAINING' || assistantState === 'ANSWERING') {
+      pauseNarration();
+    }
+    startListening(selectedLanguage, (finalTranscript) => {
+      void handleSubmitQuestion(finalTranscript, true);
+    });
   };
 
-  const stateBadge = {
-    IDLE: { label: 'Ready to Explain', color: 'bg-slate-100 text-slate-700' },
-    EXPLAINING: { label: 'Speaking Explanation', color: 'bg-teal-100 text-teal-800' },
-    PAUSED: { label: 'Paused — Position Saved', color: 'bg-amber-100 text-amber-800' },
-    LISTENING: { label: 'Listening to Your Question…', color: 'bg-rose-100 text-rose-800' },
-    THINKING: { label: 'Searching Document…', color: 'bg-indigo-100 text-indigo-800' },
-    ANSWERING: { label: 'Speaking Answer', color: 'bg-emerald-100 text-emerald-800' },
-    WAITING: { label: 'Waiting for Next Question', color: 'bg-sky-100 text-sky-800' },
-  }[assistantState];
+  const handleExplainOrResume = () => {
+    if (assistantState === 'PAUSED' || savedResumeIndex !== null) {
+      resumeNarration(selectedLanguage);
+    } else {
+      startNarrationFrom(0, selectedLanguage);
+    }
+  };
 
-  const activeSegment = segments[currentSegmentIndex];
-  const progressPct =
-    segments.length > 0
-      ? Math.round(((currentSegmentIndex + 1) / segments.length) * 100)
-      : 0;
-
-  // Genuine mode switch: Text Mode hides all voice-specific controls and shows TextReadingPanel
-  if (interactionMode === 'text') {
-    return <TextReadingPanel analysis={analysis} />;
-  }
+  const statusLine =
+    assistantState === 'LISTENING'
+      ? `Listening · ${langLabel}`
+      : assistantState === 'THINKING'
+        ? 'Searching document…'
+        : assistantState === 'EXPLAINING' || assistantState === 'ANSWERING'
+          ? `Speaking · ${langLabel}`
+          : voiceUnsupported
+            ? `Text explanation · ${langLabel}`
+            : `Ready to explain · ${langLabel}`;
 
   return (
-    <div className="space-y-4">
-      {/* Voice Assistant Status Card (Stitch primary navy — flat, crisp, trustworthy) */}
-      <div className="rounded-2xl bg-light-primary text-white p-5 border border-light-primary">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center">
-              {assistantState === 'EXPLAINING' || assistantState === 'ANSWERING' ? (
-                <div className="flex items-end gap-0.5 h-5">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <span
-                      key={i}
-                      className="voice-bar w-1 h-full bg-teal-300 rounded-full"
-                    />
-                  ))}
-                </div>
-              ) : assistantState === 'LISTENING' ? (
-                <Mic className="w-5 h-5 text-rose-300 animate-pulse" />
-              ) : (
-                <Headphones className="w-5 h-5 text-teal-300" />
-              )}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-bold text-base leading-tight">Voice-First AI Assistant</h3>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30">
-                  {activeTtsLabel}
-                </span>
-                {lastCacheHit && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">
-                    Cached
-                  </span>
-                )}
-              </div>
-              <span
-                className={`inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${stateBadge.color}`}
-              >
-                {synthesizing ? 'Generating Neural Voice…' : stateBadge.label}
-              </span>
-            </div>
+    <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-5 flex flex-col gap-5">
+      {/* Assistant Header & Voice / Text Mode Switch */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              {interactionMode === 'text' ? 'menu_book' : 'graphic_eq'}
+            </span>
           </div>
-
-          {/* Mode Toggle */}
-          <div
-            className="flex items-center bg-white/10 rounded-lg p-1 text-xs"
-            role="group"
-            aria-label="Assistant mode"
-          >
-            <button
-              type="button"
-              aria-pressed="true"
-              onClick={() => setInteractionMode('voice')}
-              className="px-3 py-1.5 rounded-md font-semibold bg-light-secondary text-white min-h-[34px]"
-            >
-              Voice Mode
-            </button>
-            <button
-              type="button"
-              onClick={() => setInteractionMode('text')}
-              className="px-3 py-1.5 rounded-md font-semibold text-slate-200 hover:bg-white/10 transition-colors min-h-[34px]"
-            >
-              Text Mode
-            </button>
+          <div className="min-w-0">
+            <h2 className="font-title text-base font-semibold text-light-on-surface truncate">
+              {interactionMode === 'text' ? 'Text Reading Assistant' : 'Janasetu Voice Assistant'}
+            </h2>
+            <p className="text-xs font-medium text-light-secondary truncate">{statusLine}</p>
           </div>
         </div>
 
-        {/* Saved Position Indicator */}
-        {savedResumeIndex !== null && (
-          <div className="mb-3 rounded-xl bg-amber-400/15 border border-amber-300/30 px-3 py-2 text-xs text-amber-100 flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Bookmark className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              Saved exact position: Segment {savedResumeIndex + 1} of {segments.length}
-              {segments[savedResumeIndex]?.section_title
-                ? ` (${segments[savedResumeIndex].section_title})`
-                : ''}
-            </span>
-            <button
-              onClick={() => resumeNarration(selectedLanguage)}
-              className="shrink-0 font-bold text-amber-200 hover:text-white underline underline-offset-2"
-            >
-              Continue Here
-            </button>
-          </div>
-        )}
-
-        {/* Active Narration Segment */}
-        <div className="rounded-xl bg-white/10 border border-white/10 p-3.5 mb-4">
-          <div className="flex items-center justify-between text-[11px] text-teal-200 mb-1.5">
-            <span>
-              {activeSegment?.section_title || 'Narration Ready'}
-              {activeSegment?.page_reference ? ` • ${activeSegment.page_reference}` : ''}
-            </span>
-            <span className="tabular-nums">
-              {segments.length > 0 ? `${currentSegmentIndex + 1} / ${segments.length}` : '0 / 0'}
-            </span>
-          </div>
-          <p className="text-sm text-white/95 leading-relaxed min-h-[48px]">
-            {loadingScript
-              ? 'Preparing spoken walkthrough…'
-              : activeSegment?.text || analysis.simple_summary}
-          </p>
-          <div className="mt-3 h-1.5 bg-white/15 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-teal-400 transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Primary Voice Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {assistantState === 'EXPLAINING' ? (
-            <button
-              onClick={pauseNarration}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold text-sm transition-colors"
-            >
-              <Pause className="w-4 h-4" />
-              Pause
-            </button>
-          ) : savedResumeIndex !== null ? (
-            <button
-              onClick={() => resumeNarration(selectedLanguage)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition-colors"
-            >
-              <Play className="w-4 h-4" />
-              Continue Explanation
-            </button>
-          ) : (
-            <button
-              onClick={() => startNarrationFrom(currentSegmentIndex, selectedLanguage)}
-              disabled={segments.length === 0 || loadingScript}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-950 font-bold text-sm transition-colors disabled:opacity-50"
-            >
-              <Play className="w-4 h-4" />
-              {currentSegmentIndex > 0 ? 'Play from Here' : 'Explain Aloud'}
-            </button>
-          )}
-
-          {/* Interrupt & Ask by Voice */}
-          {assistantState === 'LISTENING' ? (
-            <button
-              onClick={stopListening}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition-colors animate-pulse"
-            >
-              <MicOff className="w-4 h-4" />
-              Stop Listening
-            </button>
-          ) : (
-            <button
-              onClick={() =>
-                startListening(selectedLanguage, (transcript) => {
-                  void handleUserUtterance(transcript, true);
-                })
-              }
-              disabled={asking}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-navy-900 hover:bg-sand-100 font-bold text-sm transition-colors"
-            >
-              <Mic className="w-4 h-4 text-rose-600" />
-              {assistantState === 'EXPLAINING' ? 'Interrupt & Ask' : 'Ask by Voice'}
-            </button>
-          )}
-
-          {lastSpokenAnswer && (
-            <button
-              onClick={() => replayLastAnswer(selectedLanguage)}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors"
-              title="Replay previous AI answer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Replay Answer
-            </button>
-          )}
-
+        <div
+          className="inline-flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low border border-light-outline-variant"
+          role="group"
+          aria-label="Interaction Mode"
+        >
           <button
-            onClick={stopAll}
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-medium transition-colors"
-            title="Stop audio"
+            type="button"
+            onClick={() => setInteractionMode('voice')}
+            aria-pressed={interactionMode === 'voice'}
+            className={`px-3 py-1.5 min-h-[36px] rounded-md text-xs font-semibold transition-colors ${
+              interactionMode === 'voice'
+                ? 'bg-light-secondary text-light-on-secondary'
+                : 'text-light-on-surface-variant hover:text-light-on-surface'
+            }`}
           >
-            <Square className="w-3.5 h-3.5" />
-            Stop
+            Voice Mode
+          </button>
+          <button
+            type="button"
+            onClick={() => setInteractionMode('text')}
+            aria-pressed={interactionMode === 'text'}
+            className={`px-3 py-1.5 min-h-[36px] rounded-md text-xs font-semibold transition-colors ${
+              interactionMode === 'text'
+                ? 'bg-light-secondary text-light-on-secondary'
+                : 'text-light-on-surface-variant hover:text-light-on-surface'
+            }`}
+          >
+            Text Mode
           </button>
         </div>
+      </div>
 
-        {/* Live Interim Speech Transcript */}
-        {interimTranscript && (
-          <div className="mt-3 rounded-lg bg-rose-500/20 border border-rose-300/40 px-3 py-2 text-xs text-white">
-            <span className="font-semibold text-rose-200 mr-1.5">Hearing:</span>
-            "{interimTranscript}"
+      {/* TEXT MODE — reuses existing dedicated TextReadingPanel */}
+      {interactionMode === 'text' ? (
+        <TextReadingPanel analysis={analysis} />
+      ) : (
+        <>
+          {/* Central Calm Voice Stage */}
+          <div className="bg-light-surface-container-low border border-light-outline-variant rounded-xl p-6 flex flex-col items-center gap-4">
+            <VoiceVisualization
+              assistantState={assistantState}
+              languageLabel={langLabel}
+              speechRate={speechRate}
+              interimTranscript={interimTranscript}
+              voiceError={voiceError}
+              documentName={currentDoc?.filename}
+              onPrimaryMicClick={handleMicClick}
+              onRetry={() => setVoiceError(null)}
+              disabled={voiceUnsupported}
+            />
+
+            <VoiceControls
+              assistantState={assistantState}
+              synthesizing={synthesizing}
+              previewing={previewing}
+              hasSegments={segments.length > 0}
+              hasLastAnswer={Boolean(lastSpokenAnswer)}
+              hasResumePosition={savedResumeIndex !== null}
+              speechRate={speechRate}
+              selectedLanguage={selectedLanguage}
+              neuralSpeakers={neuralSpeakers}
+              activeSpeakerId={activeSpeakerId}
+              browserVoices={voices}
+              selectedVoiceURI={selectedVoiceURI}
+              voiceUnsupported={voiceUnsupported}
+              voiceBrowserDependent={voiceBrowserDependent}
+              activeTtsLabel={activeTtsLabel}
+              lastCacheHit={Boolean(lastCacheHit)}
+              onMicClick={handleMicClick}
+              onExplainOrResume={handleExplainOrResume}
+              onReplay={() => replayLastAnswer(selectedLanguage)}
+              onPause={pauseNarration}
+              onStop={stopAll}
+              onRateChange={setSpeechRate}
+              onSpeakerChange={(sp) => setSelectedSpeaker(selectedLanguage, sp)}
+              onBrowserVoiceChange={setSelectedVoiceURI}
+              onPreviewVoice={() => void previewSelectedVoice(selectedLanguage)}
+            />
           </div>
-        )}
 
-        {/* Honest Tribal Language / Browser Voice Warning */}
-        {(voiceError || isTribalLang) && (
-          <div className="mt-3 rounded-lg bg-amber-500/20 border border-amber-300/40 px-3 py-2 text-xs text-amber-100 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
-            <span>
-              {voiceError ||
-                'Browser speech output/input is not natively available for this tribal language. Read the simplified text below, or switch to Telugu, Hindi, or English for voice playback.'}
+          {/* Conversation Transcript */}
+          <VoiceConversationTranscript
+            messages={messages}
+            languageLabel={langLabel}
+            savedResumeIndex={savedResumeIndex}
+            totalSegments={segments.length}
+            voiceUnsupported={voiceUnsupported}
+            onResumeFromSaved={() => resumeNarration(selectedLanguage)}
+            onJumpToPage={(pageNumber, excerpt) =>
+              setHighlightTarget({ pageNumber, excerpt: excerpt || '' })
+            }
+            onReplayText={(text) => speakAnswer(text, selectedLanguage)}
+          />
+
+          {/* Suggested Questions & Bottom Input */}
+          <div className="flex flex-col gap-3 pt-3 border-t border-light-outline-variant">
+            <span className="text-xs font-medium text-light-on-surface-variant">
+              Ask anything about this document
             </span>
-          </div>
-        )}
-
-        {/* Speed, Verified Neural Voice Picker & Preview */}
-        <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs text-slate-200">
-          <label className="flex items-center gap-1.5">
-            <Volume2 className="w-3.5 h-3.5 text-teal-300" />
-            <span>Speed:</span>
-            <select
-              value={speechRate}
-              onChange={(e) => setSpeechRate(Number(e.target.value))}
-              className="bg-white/15 border border-white/20 rounded-md px-2 py-1 text-white focus:outline-none"
-            >
-              {[0.75, 0.9, 1.0, 1.1, 1.25, 1.5].map((r) => (
-                <option key={r} value={r} className="text-navy-900">
-                  {r}x
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {capabilities?.sarvam_configured && neuralSpeakers.length > 0 ? (
-            <>
-              <label className="flex items-center gap-1.5 min-w-0">
-                <span>Voice:</span>
-                <select
-                  aria-label="Select neural voice persona"
-                  value={activeSpeakerId}
-                  onChange={(e) => setSelectedSpeaker(selectedLanguage, e.target.value)}
-                  className="bg-white/15 border border-white/20 rounded-md px-2 py-1 text-white max-w-[210px] truncate focus:outline-none"
-                >
-                  {neuralSpeakers.map((sp) => (
-                    <option key={sp.id} value={sp.id} className="text-navy-900">
-                      {sp.label} ({sp.id.split('_')[0]})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                disabled={previewing}
-                onClick={() => void previewSelectedVoice(selectedLanguage, activeSpeakerId)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/30 text-teal-100 font-semibold transition-colors disabled:opacity-50"
-              >
-                {previewing ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Play className="w-3 h-3" />
-                )}
-                Preview Voice
-              </button>
-            </>
-          ) : voices.length > 0 ? (
-            <label className="flex items-center gap-1.5 min-w-0">
-              <span>Browser Voice:</span>
-              <select
-                value={selectedVoiceURI}
-                onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                className="bg-white/15 border border-white/20 rounded-md px-2 py-1 text-white max-w-[190px] truncate focus:outline-none"
-              >
-                <option value="" className="text-navy-900">
-                  Auto-match language
-                </option>
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.voiceURI} className="text-navy-900">
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Follow-up / Voice Question Box */}
-      <form onSubmit={handleTextSubmit} className="flex items-center gap-2">
-        <input
-          type="text"
-          value={textInput}
-          onChange={(e) => setTextInput(e.target.value)}
-          placeholder='Ask a question, or type "CONTINUE" to resume narration…'
-          className="flex-1 rounded-xl border border-sand-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-        />
-        <button
-          type="submit"
-          disabled={asking || !textInput.trim()}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm disabled:opacity-50 transition-colors"
-        >
-          {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          <span className="hidden sm:inline">Send</span>
-        </button>
-      </form>
-
-      {/* Quick Follow-up Chips */}
-      {followUps.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {followUps.map((q, i) => (
-            <button
-              key={i}
-              onClick={() => void handleUserUtterance(q, false)}
-              className="text-xs px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Conversation Transcript */}
-      <div className="bg-white rounded-2xl border border-sand-200 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-navy-900">Voice Conversation Transcript</h4>
-          <span className="text-[11px] text-slate-500">
-            Say <strong>"CONTINUE"</strong> to resume narration
-          </span>
-        </div>
-
-        {messages.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4 text-center">
-            Start the explanation above, interrupt anytime with your question, and resume from the exact same sentence.
-          </p>
-        ) : (
-          <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                className={`rounded-xl p-3 text-sm ${
-                  m.role === 'user'
-                    ? 'bg-teal-600 text-white ml-8'
-                    : 'bg-sand-50 text-navy-900 border border-sand-200 mr-8'
-                }`}
-              >
-                <div className="flex items-center justify-between text-[10px] opacity-75 mb-1">
-                  <span className="font-semibold">
-                    {m.role === 'user' ? (m.is_voice ? 'You (Voice)' : 'You') : 'Janasetu AI'}
-                  </span>
-                  {m.role === 'assistant' && !m.found_in_document && (
-                    <span className="bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded font-bold">
-                      Not in document
-                    </span>
-                  )}
-                </div>
-                <p className="leading-relaxed whitespace-pre-wrap">{m.content}</p>
-                {m.role === 'assistant' && m.citations?.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {m.citations.slice(0, 3).map((cit, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() =>
-                          setHighlightTarget({
-                            pageNumber: cit.page_number,
-                            paragraphIndex: cit.paragraph_index,
-                            excerpt: cit.excerpt,
-                          })
-                        }
-                        className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-teal-200 text-teal-800 hover:bg-teal-50"
-                      >
-                        View Page {cit.page_number}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Narration Script Outline (Jump to any sentence) */}
-      {segments.length > 1 && (
-        <div className="bg-white rounded-2xl border border-sand-200 p-4">
-          <h4 className="text-sm font-bold text-navy-900 mb-2">Narration Sections (Click to Jump)</h4>
-          <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-            {segments.map((seg) => {
-              const isCurrent = seg.index === currentSegmentIndex;
-              const isSaved = seg.index === savedResumeIndex;
-              return (
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((q) => (
                 <button
-                  key={seg.index}
-                  onClick={() => startNarrationFrom(seg.index, selectedLanguage)}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-start gap-2 ${
-                    isCurrent
-                      ? 'bg-teal-50 border border-teal-300 text-navy-900 font-medium'
-                      : isSaved
-                        ? 'bg-amber-50 border border-amber-300 text-navy-900'
-                        : 'hover:bg-sand-50 border border-transparent text-slate-600'
-                  }`}
+                  key={q}
+                  type="button"
+                  disabled={asking}
+                  onClick={() => void handleSubmitQuestion(q, false)}
+                  className="px-3 py-1.5 min-h-[36px] rounded-full border border-light-outline-variant bg-light-surface text-xs font-medium text-light-primary hover:bg-light-surface-container-low disabled:opacity-50 text-left"
                 >
-                  <span className="text-[10px] font-bold text-teal-700 shrink-0 mt-0.5">
-                    #{seg.index + 1}
-                  </span>
-                  <span className="flex-1 line-clamp-2">{seg.text}</span>
+                  {q}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSubmitQuestion(textInput, false);
+              }}
+              className="flex items-center gap-2"
+            >
+              <label htmlFor="voice-chat-input" className="sr-only">
+                Ask anything about this document
+              </label>
+              <input
+                id="voice-chat-input"
+                type="text"
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                placeholder="Type your question or tap the mic..."
+                className="min-w-0 min-h-[44px] flex-1 rounded-lg border border-light-outline-variant bg-light-surface px-3.5 py-2 text-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+              {!voiceUnsupported && (
+                <button
+                  type="button"
+                  onClick={handleMicClick}
+                  aria-label="Voice input shortcut"
+                  className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-low text-light-primary hover:bg-light-surface-container shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {assistantState === 'LISTENING' ? 'stop' : 'mic'}
+                  </span>
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={!textInput.trim() || asking}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg bg-light-secondary text-light-on-secondary text-sm font-semibold hover:opacity-95 disabled:opacity-50 shrink-0"
+              >
+                <span>{asking ? 'Asking…' : 'Send'}</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  send
+                </span>
+              </button>
+            </form>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </section>
   );
 };
