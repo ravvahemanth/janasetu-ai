@@ -73,7 +73,7 @@ export const ActiveDocBar: React.FC<Props> = ({
             onChange={(e) => {
               if (e.target.value) void loadDocument(e.target.value);
             }}
-            className="flex-1 min-w-[180px] max-w-md rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm font-medium text-primary focus:outline-none focus:ring-2 focus:ring-secondary min-h-[44px]"
+            className="flex-1 w-full min-w-0 max-w-full sm:max-w-md rounded-lg border border-outline-variant bg-surface px-3 py-2 text-sm font-medium text-primary focus:outline-none focus:ring-2 focus:ring-secondary min-h-[44px]"
           >
             {documents.length === 0 ? (
               <option value="">No documents uploaded yet</option>

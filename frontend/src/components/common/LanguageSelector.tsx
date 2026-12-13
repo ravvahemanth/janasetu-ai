@@ -23,15 +23,15 @@ export const LanguageSelector: React.FC<Props> = ({ showDialect = false, onChang
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 bg-white border border-sand-200 rounded-lg px-2.5 py-1.5 shadow-sm">
+    <div className="flex flex-col gap-1.5 w-full sm:w-auto max-w-full min-w-0">
+      <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+        <div className="inline-flex items-center gap-1.5 bg-white border border-sand-200 rounded-lg px-2.5 py-1.5 shadow-sm max-w-full min-w-0 w-full sm:w-auto">
           <Globe className="w-4 h-4 text-teal-600 shrink-0" />
           <select
             aria-label="Select explanation language"
             value={selectedLanguage}
             onChange={(e) => handleLangChange(e.target.value)}
-            className="bg-transparent text-sm font-medium text-navy-900 focus:outline-none pr-1 cursor-pointer"
+            className="bg-transparent text-sm font-medium text-navy-900 focus:outline-none pr-1 cursor-pointer w-full min-w-0 max-w-full truncate"
           >
             {(languages.length > 0
               ? languages
@@ -55,7 +55,7 @@ export const LanguageSelector: React.FC<Props> = ({ showDialect = false, onChang
             aria-label="Select dialect"
             value={selectedDialect}
             onChange={(e) => handleDialectChange(e.target.value)}
-            className="bg-white border border-sand-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-teal-500"
+            className="bg-white border border-sand-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-teal-500 max-w-full w-full sm:w-auto min-w-0"
           >
             <option value="">Standard / Auto dialect</option>
             {currentLang.dialects.map((d) => (
