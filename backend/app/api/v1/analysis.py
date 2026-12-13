@@ -35,6 +35,27 @@ def _cache_key(language: str, dialect: str | None) -> str:
     return f"{language}:{dialect or ''}"
 
 
+MAX_ANALYSIS_CHARS = 120_000  # ~30-40 pages; avoids silent 18k truncation on multi-page PDFs
+
+
+def _build_coverage_report(doc) -> tuple[str, list[int]]:
+    """Build a concise per-page extraction coverage report without dropping page numbers."""
+    lines = []
+    weak_pages: list[int] = []
+    for p in doc.pages:
+        method = getattr(p, "extraction_method", "pdf_text")
+        chars = p.char_count
+        if chars < 20:
+            status_tag = "WARNING - insufficient text"
+            weak_pages.append(p.page_number)
+        elif method == "ocr":
+            status_tag = "OCR completed"
+        else:
+            status_tag = "Extracted successfully"
+        lines.append(f"Page {p.page_number}: {status_tag} ({chars} chars, {method})")
+    return "\n".join(lines), weak_pages
+
+
 @router.post("/{doc_id}/analyze", response_model=FullDocumentAnalysis)
 async def analyze_document(
     doc_id: str,
@@ -64,6 +85,17 @@ async def analyze_document(
             "keep the official term in brackets so meaning is never distorted."
         )
 
+    coverage_report, weak_pages = _build_coverage_report(doc)
+    full_text = doc.full_text
+    truncated = len(full_text) > MAX_ANALYSIS_CHARS
+    analysis_text = full_text[:MAX_ANALYSIS_CHARS] if truncated else full_text
+    truncation_note = (
+        f"\nNOTE: Document exceeded {MAX_ANALYSIS_CHARS} characters; analyzed first {MAX_ANALYSIS_CHARS} chars of {len(full_text)}. "
+        "Do not assume omitted pages contain no conditions."
+        if truncated
+        else ""
+    )
+
     prompt = f"""
 You are Janasetu AI — a trusted, voice-first civic document assistant for rural and tribal communities in India.
 Analyze the following official document strictly using ONLY the provided text. Do NOT invent dates, amounts, or rules.
@@ -71,16 +103,22 @@ Write EVERY user-facing text field (title, summaries, narration_script, explanat
 {dialect_note}
 
 Important rules:
+- Scan ALL pages from Page 1 through Page {len(doc.pages)} — do NOT skip or miss facts appearing on middle or final pages (deadlines, fees, income limits, renewal rules, rejection warnings, penalties, offices, contact details).
 - Use short, easy-to-understand sentences suitable for reading aloud to someone unfamiliar with legal/bureaucratic jargon.
 - Avoid unnecessary acronyms; explain them simply if they appear in the document.
-- Cite page numbers accurately as "Page X".
+- Cite page numbers accurately as "Page X" for every fact, date, amount, eligibility rule, and risk.
+- Never confuse publication date with application deadline.
 - For narration_script, write a natural spoken walkthrough (8-12 short, clear sentences) starting with what this document is, who it is for, key money/benefits, main deadline, required documents, and any big warning.
-- If a detail is missing from the document, say so honestly instead of guessing.
+- If a detail is missing from the extracted document, say so honestly instead of guessing.
 
 DOCUMENT FILENAME: {doc.filename}
 TOTAL PAGES: {len(doc.pages)}
+EXTRACTION COVERAGE:
+{coverage_report}{truncation_note}
+{f"LOW-TEXT PAGES NEEDING REVIEW: {weak_pages}" if weak_pages else ""}
+
 DOCUMENT TEXT:
-{doc.full_text[:18000]}
+{analysis_text}
 
 Return STRICT JSON matching this exact schema:
 {{
