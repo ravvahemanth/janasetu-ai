@@ -22,20 +22,20 @@ export const Dashboard: React.FC = () => {
 
   const [scannerOpen, setScannerOpen] = useState(false);
   const [consent, setConsent] = useState(false);
-  const [loadingSample, setLoadingSample] = useState(false);
+  const [loadingSample, setLoadingSample] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchDocuments();
     void fetchRecentConversations();
   }, [fetchDocuments, fetchRecentConversations]);
 
-  const handleLoadDemo = async () => {
-    setLoadingSample(true);
+  const handleLoadDemo = async (variant: 'v1' | 'rental' | 'trilingual' = 'v1') => {
+    setLoadingSample(variant);
     try {
-      const doc = await loadSample('v1');
+      const doc = await loadSample(variant);
       navigate(`/workspace/${doc.doc_id}`);
     } finally {
-      setLoadingSample(false);
+      setLoadingSample(null);
     }
   };
 
@@ -48,7 +48,7 @@ export const Dashboard: React.FC = () => {
             Your Document Dashboard
           </h1>
           <p className="text-[14px] text-light-on-surface-variant mt-1">
-            Upload, scan, and listen to official notices in Telugu, Hindi, or English.
+            Upload, scan, and listen to official notices in Telugu, Hindi, English, Gujarati, or Bhili.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -106,14 +106,14 @@ export const Dashboard: React.FC = () => {
             </Link>
             <button
               type="button"
-              disabled={loadingSample}
-              onClick={() => void handleLoadDemo()}
+              disabled={loadingSample !== null}
+              onClick={() => void handleLoadDemo('v1')}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-primary text-[13px] font-semibold hover:bg-light-surface-container-low disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 play_circle
               </span>
-              <span>{loadingSample ? 'Loading…' : 'Try Demo Notice'}</span>
+              <span>{loadingSample === 'v1' ? 'Loading…' : 'Try Demo Notice'}</span>
             </button>
           </div>
         </article>
@@ -147,6 +147,76 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
         </article>
+      </section>
+
+      {/* Try Demo Documents */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
+            Try Sample Demo Documents
+          </h2>
+          <span className="text-[12px] text-light-on-surface-variant">
+            One-click synthetic PDFs to test analysis, risk alerts &amp; multilingual Q&amp;A
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              variant: 'v1' as const,
+              icon: 'school',
+              badge: 'Scholarship · 3 Pages',
+              title: 'Tribal Scholarship Notice',
+              desc: 'Eligibility rules, DBT deadlines, income limits, and required certificates.',
+            },
+            {
+              variant: 'rental' as const,
+              icon: 'home_work',
+              badge: 'Legal / Contract · 2 Pages',
+              title: 'Residential Rental Agreement',
+              desc: 'Rent terms, ₹90,000 deposit, lock-in period, unannounced entry & penalty clauses.',
+            },
+            {
+              variant: 'trilingual' as const,
+              icon: 'translate',
+              badge: 'EN · తెలుగు · हिन्दी · 2 Pages',
+              title: 'Trilingual Welfare Notice',
+              desc: 'Official circular in English, Telugu, and Hindi with e-KYC deadline & helpline.',
+            },
+          ].map((sample) => (
+            <button
+              key={sample.variant}
+              type="button"
+              disabled={loadingSample !== null}
+              onClick={() => void handleLoadDemo(sample.variant)}
+              className="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-5 flex flex-col justify-between gap-3 hover:border-light-secondary transition-colors disabled:opacity-60"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-9 h-9 rounded-lg bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      {sample.icon}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                    {sample.badge}
+                  </span>
+                </div>
+                <h3 className="font-title text-[15px] font-semibold text-light-on-surface">
+                  {sample.title}
+                </h3>
+                <p className="text-[12.5px] leading-[19px] text-light-on-surface-variant">
+                  {sample.desc}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-light-secondary">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {loadingSample === sample.variant ? 'hourglass_top' : 'play_circle'}
+                </span>
+                <span>{loadingSample === sample.variant ? 'Loading…' : 'Open Demo'}</span>
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* Quick Access AI Tools */}

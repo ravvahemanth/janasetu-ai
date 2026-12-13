@@ -37,7 +37,7 @@ interface DocumentState {
   loadDocument: (docId: string) => Promise<void>;
   uploadDocument: (file: File, consent: boolean) => Promise<DocumentSummaryItem>;
   uploadScannedPages: (files: File[], consent: boolean, title?: string) => Promise<DocumentSummaryItem>;
-  loadSample: (variant?: 'v1' | 'v2') => Promise<DocumentSummaryItem>;
+  loadSample: (variant?: 'v1' | 'v2' | 'rental' | 'trilingual') => Promise<DocumentSummaryItem>;
   deleteDocument: (docId: string) => Promise<void>;
   clearSession: () => Promise<void>;
   analyzeCurrent: (language?: string, dialect?: string) => Promise<FullDocumentAnalysis | null>;

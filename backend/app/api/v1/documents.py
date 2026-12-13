@@ -18,6 +18,7 @@ from app.schemas.document import (
     DocumentCompareRequest,
     DocumentCompareResponse,
     DocumentDetail,
+    DocumentPage,
     DocumentSearchRequest,
     DocumentSearchResult,
     DocumentSummaryItem,
@@ -32,8 +33,9 @@ from app.services.pdf_service import (
     extract_image_page,
     extract_pdf_pages,
     render_preview_data_url,
+    split_into_paragraphs,
 )
-from app.services.sample_docs import get_sample_pdf_bytes
+from app.services.sample_docs import get_sample_pages_override, get_sample_pdf_bytes
 from app.services.store import StoredDocument, store
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
@@ -45,24 +47,28 @@ async def _ingest_document(
     session_id: str,
     consent_given: bool,
     is_sample: bool = False,
+    override_pages: Optional[List[DocumentPage]] = None,
 ) -> StoredDocument:
     settings = get_settings()
     safe_name = sanitize_filename(filename)
     validate_upload_size(len(content), settings.max_upload_bytes, settings.max_upload_size_mb)
     file_type, mime_type = detect_file_type(safe_name, content)
 
-    try:
-        if file_type == "pdf":
-            pages, warnings = await asyncio.to_thread(extract_pdf_pages, content)
-        else:
-            pages, warnings = await asyncio.to_thread(extract_image_page, content)
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Could not read document content: {exc}",
-        ) from exc
+    if override_pages is not None:
+        pages, warnings = override_pages, []
+    else:
+        try:
+            if file_type == "pdf":
+                pages, warnings = await asyncio.to_thread(extract_pdf_pages, content)
+            else:
+                pages, warnings = await asyncio.to_thread(extract_image_page, content)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Could not read document content: {exc}",
+            ) from exc
 
     full_text = "\n\n".join(p.text for p in pages if p.text.strip())
     if not full_text.strip() and not ocr_service.is_available():
@@ -199,10 +205,25 @@ async def upload_scanned_pages(
 
 @router.post("/load-sample", response_model=DocumentUploadResponse)
 async def load_sample_document(
-    variant: str = Query(default="v1", pattern="^(v1|v2)$"),
+    variant: str = Query(default="v1", pattern="^(v1|v2|rental|trilingual)$"),
     x_session_id: Optional[str] = Header(default="default-session"),
 ):
     filename, content = get_sample_pdf_bytes(variant)
+    override_texts = get_sample_pages_override(variant)
+    override_pages = None
+    if override_texts:
+        override_pages = [
+            DocumentPage(
+                page_number=idx,
+                text=page_text,
+                paragraphs=split_into_paragraphs(page_text),
+                extraction_method="pdf_text",
+                status="completed",
+                char_count=len(page_text),
+            )
+            for idx, page_text in enumerate(override_texts, start=1)
+        ]
+
     session_id = (x_session_id or "default-session").strip()[:80]
     doc = await _ingest_document(
         filename=filename,
@@ -210,10 +231,17 @@ async def load_sample_document(
         session_id=session_id,
         consent_given=True,
         is_sample=True,
+        override_pages=override_pages,
     )
+    label_map = {
+        "v1": "Tribal Scholarship Notice (v1)",
+        "v2": "Revised Scholarship Notice (v2)",
+        "rental": "Residential Rental Agreement",
+        "trilingual": "Trilingual Welfare Notice (EN/TE/HI)",
+    }
     return DocumentUploadResponse(
         document=doc.to_summary(),
-        message=f"Loaded sample notification ({variant.upper()}) for demonstration.",
+        message=f"Loaded sample document ({label_map.get(variant, variant)}) for demonstration.",
     )
 
 

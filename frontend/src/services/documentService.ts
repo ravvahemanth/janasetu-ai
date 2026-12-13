@@ -58,7 +58,7 @@ export const documentService = {
     );
   },
 
-  loadSample: (variant: 'v1' | 'v2' = 'v1') =>
+  loadSample: (variant: 'v1' | 'v2' | 'rental' | 'trilingual' = 'v1') =>
     apiRequest<{ document: DocumentSummaryItem; message: string }>(
       `/api/v1/documents/load-sample?variant=${variant}`,
       { method: 'POST' }
