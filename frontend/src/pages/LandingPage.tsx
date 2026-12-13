@@ -93,76 +93,13 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-4 flex flex-col gap-4">
-              {/* Crisp civic product preview card (replaces external hotlink so it never breaks offline) */}
-              <div className="rounded-xl bg-light-surface-container-low border border-light-surface-container-high p-6 sm:p-8 space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container text-[11px] font-semibold">
-                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                      verified
-                    </span>
-                    Sarvam Neural Voice · te-IN
-                  </span>
-                  <span className="font-mono text-[11px] text-light-on-surface-variant">
-                    Page 1 of 3
-                  </span>
-                </div>
-
-                <div className="bg-white rounded-xl border border-light-outline-variant p-4 space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-light-secondary">
-                    Simple Telugu Explanation
-                  </p>
-                  <p className="text-[15px] leading-[24px] text-light-on-surface font-medium">
-                    “ఈ స్కాలర్‌షిప్ నోటీసు ప్రకారం అర్హులైన విద్యార్థులకు ట్యూషన్ ఫీజు మరియు నెలవారీ సహాయం లభిస్తుంది. చివరి తేదీ: 15 మార్చి 2026.”
-                  </p>
-                  <div className="pt-2 border-t border-light-outline-variant/60 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-light-primary">
-                    <span className="px-2 py-0.5 rounded bg-light-surface-container-low">
-                      Cited: Page 2
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-light-surface-container-low">
-                      Tesseract OCR Ready
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-2 bg-light-surface-container-highest rounded-full overflow-hidden">
-                    <div className="h-full w-2/3 bg-light-secondary rounded-full" />
-                  </div>
-                  <span className="font-mono text-[11px] text-light-primary">
-                    Pause · Ask · Continue
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2 pb-1">
-                <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                      volume_up
-                    </span>
-                  </span>
-                  <div>
-                    <p className="text-[15px] font-semibold text-light-on-surface">
-                      Post-Matric Scholarship 2026
-                    </p>
-                    <p className="text-[12px] font-medium text-light-on-surface-variant">
-                      Demo notice · Telugu, Hindi &amp; English voice
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleTryDemo()}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary hover:underline min-h-[36px]"
-                >
-                  <span>Try demo</span>
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    arrow_forward
-                  </span>
-                </button>
-              </div>
+          <div className="lg:col-span-6 w-full">
+            <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-2 sm:p-3 shadow-soft overflow-hidden">
+              <img
+                src="/images/janasetu-hero-banner.jpg"
+                alt="Janasetu AI multilingual document understanding and voice assistant platform"
+                className="w-full h-auto max-w-full rounded-xl object-contain block"
+              />
             </div>
           </div>
         </div>
