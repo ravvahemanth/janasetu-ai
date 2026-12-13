@@ -570,3 +570,22 @@ def test_gujarati_and_bhili_language_registry_and_detection():
     gu_sample = "આ યોજના હેઠળ વાર્ષિક આવક મર્યાદા રૂપિયા બે લાખ છે."
     assert detect_script_language(gu_sample) == "Gujarati"
     assert len(tokenize(gu_sample)) >= 4
+
+
+def test_ocr_service_reports_guj_and_selects_targeted_packs():
+    from app.services.ocr_service import ocr_service
+
+    status = ocr_service.get_status_dict()
+    for code in ("eng", "tel", "hin", "guj"):
+        assert code in status["language_packs"]
+
+    usable_en, _ = ocr_service.select_ocr_languages("en")
+    assert "eng" in usable_en
+    usable_te, _ = ocr_service.select_ocr_languages("te")
+    assert "tel" in usable_te
+    usable_hi, _ = ocr_service.select_ocr_languages("hi")
+    assert "hin" in usable_hi
+    usable_gu, missing_gu = ocr_service.select_ocr_languages("gu")
+    assert usable_gu  # Falls back cleanly to eng if guj is missing locally
+    if not status["language_packs"]["guj"]:
+        assert "guj" in missing_gu

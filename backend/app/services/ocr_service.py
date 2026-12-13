@@ -30,7 +30,24 @@ DEFAULT_COMMON_WINDOWS_PATHS = (
 )
 
 OCR_TIMEOUT_SECONDS = 30
-TARGET_LANG_CODES = ("eng", "tel", "hin")
+TARGET_LANG_CODES = ("eng", "tel", "hin", "guj")
+
+HINT_TO_OCR_LANGS: Dict[str, str] = {
+    "en": "eng",
+    "eng": "eng",
+    "gu": "eng+guj",
+    "guj": "eng+guj",
+    "gu-en": "guj+eng",
+    "hi": "eng+hin",
+    "hin": "eng+hin",
+    "te": "eng+tel",
+    "tel": "eng+tel",
+    "gu+hi": "guj+hin",
+    # Bhili has no official Tesseract traineddata; use Devanagari/Gujarati bridge packs
+    "bhb": "hin+guj+eng",
+    "bhb-guj": "guj+eng",
+    "bhb-dev": "hin+eng",
+}
 
 
 class OCRService:
@@ -165,6 +182,12 @@ class OCRService:
                 usable = [self._installed_langs[0]]
 
         return "+".join(usable), missing
+
+    def select_ocr_languages(self, hint_language: Optional[str] = None) -> Tuple[str, List[str]]:
+        """Choose targeted OCR language pack(s) based on a document language hint."""
+        key = (hint_language or "").strip().lower()
+        requested = HINT_TO_OCR_LANGS.get(key)
+        return self.resolve_ocr_languages(requested or None)
 
     def get_status_dict(self) -> Dict:
         cfg_lang = self.get_configured_language_string()
