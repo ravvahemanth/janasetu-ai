@@ -561,10 +561,16 @@ def test_gujarati_and_bhili_language_registry_and_detection():
     # New languages added honestly
     assert langs["gu"]["text_support"] == "full"
     assert langs["gu"]["ai_explanation_support"] == "full"
-    assert langs["gu"]["tts_support"] == "browser_dependent"
+    assert langs["gu"]["tts_support"] == "sarvam_neural"
     assert langs["bhb"]["text_support"] == "experimental_glossary"
     assert langs["bhb"]["tts_support"] == "unsupported"
     assert langs["bhb"]["stt_support"] == "unsupported"
+
+    # Verified Sarvam Gujarati speakers exposed
+    caps = client.get("/api/v1/voice/capabilities").json()
+    assert len(caps["speakers"]["gu-IN"]) >= 3
+    assert "pooja_gu_conversational" in [sp["id"] for sp in caps["speakers"]["gu-IN"]]
+    assert "bhavik_gu_conversation" in [sp["id"] for sp in caps["speakers"]["gu-IN"]]
 
     # Script detection & tokenizer support Gujarati Unicode
     gu_sample = "આ યોજના હેઠળ વાર્ષિક આવક મર્યાદા રૂપિયા બે લાખ છે."

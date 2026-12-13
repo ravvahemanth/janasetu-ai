@@ -56,7 +56,7 @@ export const SettingsPage: React.FC = () => {
   } = useVoiceStore();
 
   const [glossary, setGlossary] = useState<GlossaryEntry[]>([]);
-  const [voiceLang, setVoiceLang] = useState<'te' | 'hi' | 'en'>('te');
+  const [voiceLang, setVoiceLang] = useState<'te' | 'hi' | 'en' | 'gu' | 'bhb'>('te');
   const [fbLang, setFbLang] = useState('te');
   const [fbTerm, setFbTerm] = useState('');
   const [fbSuggestion, setFbSuggestion] = useState('');
@@ -202,7 +202,7 @@ export const SettingsPage: React.FC = () => {
               Neural Voice Selection (Sarvam Bulbul V4 Flash)
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Verified native voices for Telugu, Hindi, and Indian English.{' '}
+              Verified native voices for Telugu, Hindi, English (India), and Gujarati. Bhili is text-only (experimental).{' '}
               {capabilities?.pricing_note || ''}
             </p>
           </div>
@@ -230,6 +230,8 @@ export const SettingsPage: React.FC = () => {
               { code: 'te', label: 'Telugu (తెలుగు)' },
               { code: 'hi', label: 'Hindi (हिन्दी)' },
               { code: 'en', label: 'English (India)' },
+              { code: 'gu', label: 'Gujarati (ગુજરાતી)' },
+              { code: 'bhb', label: 'Bhili (Text Only)' },
             ] as const
           ).map((tab) => (
             <button
@@ -299,9 +301,17 @@ export const SettingsPage: React.FC = () => {
           })}
         </div>
         {getSpeakersForLang(voiceLang).length === 0 && (
-          <p className="text-xs text-slate-500">
-            Configure <code>SARVAM_API_KEY</code> in <code>backend/.env</code> to load verified Bulbul V4 Flash voices.
-          </p>
+          <div className="rounded-xl border border-light-warning/40 bg-light-warning-container px-4 py-3 text-xs text-light-on-warning-container">
+            {voiceLang === 'bhb' ? (
+              <p>
+                <strong>Bhili (Experimental — Text Only):</strong> No verified neural TTS voice exists yet for Bhili. Document text assistance and glossary fallback are provided honestly without displaying a fake voice preview.
+              </p>
+            ) : (
+              <p>
+                Configure <code>SARVAM_API_KEY</code> in <code>backend/.env</code> to load verified Bulbul V4 Flash voices.
+              </p>
+            )}
+          </div>
         )}
       </div>
 

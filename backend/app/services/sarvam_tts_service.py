@@ -27,6 +27,8 @@ LANGUAGE_CODE_MAP: Dict[str, str] = {
     "te-in": "te-IN",
     "hi": "hi-IN",
     "hi-in": "hi-IN",
+    "gu": "gu-IN",
+    "gu-in": "gu-IN",
 }
 
 # Verified directly against Sarvam AI Bulbul V4 Flash live API speaker catalog.
@@ -133,11 +135,38 @@ VERIFIED_SPEAKERS: Dict[str, List[Dict[str, str]]] = {
             "description": "Polished Indian English male narration voice.",
         },
     ],
+    "gu-IN": [
+        {
+            "id": "pooja_gu_conversational",
+            "label": "Female – Friendly",
+            "gender": "female",
+            "style": "conversational",
+            "language_code": "gu-IN",
+            "description": "Warm, friendly native Gujarati conversational voice (recommended).",
+        },
+        {
+            "id": "pooja_gu_customer",
+            "label": "Female – Calm",
+            "gender": "female",
+            "style": "customer",
+            "language_code": "gu-IN",
+            "description": "Clear, calm native Gujarati voice for step-by-step guidance.",
+        },
+        {
+            "id": "bhavik_gu_conversation",
+            "label": "Male – Friendly",
+            "gender": "male",
+            "style": "conversation",
+            "language_code": "gu-IN",
+            "description": "Natural native Gujarati conversational male voice.",
+        },
+    ],
 }
 
 PREVIEW_SAMPLES: Dict[str, str] = {
     "te-IN": "నమస్కారం! జనసేతు AI కి స్వాగతం. ఈ పత్రంలో ఉన్న ముఖ్యమైన విషయాలను మీకు సులభమైన తెలుగులో వివరిస్తాను.",
     "hi-IN": "नमस्ते! जनसेतु AI में आपका स्वागत है। मैं इस दस्तावेज़ की ज़रूरी बातें आपको सरल हिंदी में समझाऊँगा।",
+    "gu-IN": "નમસ્તે! જનસેતુ AI માં આપનું સ્વાગત છે. હું આ દસ્તાવેજની મહત્વની માહિતી તમને સરળ ગુજરાતીમાં સમજાવીશ.",
     "en-IN": "Hello! Welcome to Janasetu AI. I will explain the important details of this document in simple English.",
 }
 
@@ -177,6 +206,10 @@ def has_telugu_unicode(text: str) -> bool:
 
 def has_devanagari_unicode(text: str) -> bool:
     return any("\u0900" <= ch <= "\u097F" for ch in text)
+
+
+def has_gujarati_unicode(text: str) -> bool:
+    return any("\u0A80" <= ch <= "\u0AFF" for ch in text)
 
 
 def get_speakers_for_language(language: str) -> List[Dict[str, str]]:
@@ -280,6 +313,10 @@ class SarvamTTSService:
             language_code = "te-IN"
             if speaker and "_en_" in speaker:
                 speaker = None  # Force native Telugu speaker instead of English voice
+        elif has_gujarati_unicode(cleaned) and language_code == "en-IN":
+            language_code = "gu-IN"
+            if speaker and "_en_" in speaker:
+                speaker = None  # Force native Gujarati speaker instead of English voice
 
         chosen_speaker = resolve_speaker(language_code, speaker)
         clamped_pace = round(max(0.5, min(2.0, float(pace))), 2)

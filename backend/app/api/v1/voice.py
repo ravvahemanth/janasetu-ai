@@ -60,13 +60,13 @@ async def get_voice_capabilities():
                 "bcp47": lang["bcp47"],
                 "tts_support": (
                     "sarvam_neural"
-                    if sarvam_ok and lang["bcp47"] in VERIFIED_SPEAKERS and lang["code"] in {"en", "te", "hi"}
+                    if sarvam_ok and lang["bcp47"] in VERIFIED_SPEAKERS and lang["code"] in {"en", "te", "hi", "gu"}
                     else lang["tts_support"]
                 ),
                 "stt_support": lang["stt_support"],
                 "support_note": (
                     f"Natural neural speech via Sarvam {settings.sarvam_tts_model} ({lang['bcp47']})."
-                    if sarvam_ok and lang["code"] in {"en", "te", "hi"}
+                    if sarvam_ok and lang["code"] in {"en", "te", "hi", "gu"}
                     else lang["support_note"]
                 ),
             }

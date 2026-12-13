@@ -54,9 +54,9 @@ LANGUAGE_REGISTRY: List[Dict] = [
         "bcp47": "gu-IN",
         "text_support": "full",
         "ai_explanation_support": "full",
-        "tts_support": "browser_dependent",
+        "tts_support": "sarvam_neural",
         "stt_support": "browser_supported",
-        "support_note": "Full AI explanation, simple-language translation, and cross-lingual document Q&A. Speech output depends on installed browser/OS Gujarati TTS voices (Sarvam Gujarati speaker IDs are not yet verified in this build); graceful text fallback is shown if unavailable.",
+        "support_note": "Full AI explanation, simple-language translation, cross-lingual Q&A, and live-verified Sarvam Bulbul V4 Flash Gujarati (gu-IN) neural voices.",
         "dialects": [
             {"code": "gu-simple", "label": "Simple Spoken Gujarati"},
             {"code": "gu-kathiawadi", "label": "Kathiawadi / Saurashtra Gujarati"},

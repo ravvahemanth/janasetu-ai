@@ -81,7 +81,7 @@ export const VoiceAssistantPanel: React.FC<Props> = ({ analysis }) => {
 
   const voiceUnsupported =
     selectedLanguage === 'gon' || selectedLanguage === 'lmn' || selectedLanguage === 'bhb';
-  const voiceBrowserDependent = selectedLanguage === 'gu';
+  const voiceBrowserDependent = false;
   const langLabel = LANG_DISPLAY[selectedLanguage] || selectedLanguage;
 
   const neuralSpeakers = getSpeakersForLang(selectedLanguage);

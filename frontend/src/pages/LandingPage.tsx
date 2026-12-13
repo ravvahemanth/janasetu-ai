@@ -30,7 +30,7 @@ export const LandingPage: React.FC = () => {
                 record_voice_over
               </span>
               <span className="text-[12px] font-medium text-light-primary">
-                Voice-First · Telugu, Hindi &amp; English
+                Voice-First · Telugu, Hindi, English, Gujarati &amp; Bhili
               </span>
             </div>
 
@@ -68,10 +68,10 @@ export const LandingPage: React.FC = () => {
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-light-outline-variant">
               <div>
                 <p className="font-headline text-[18px] sm:text-[22px] text-light-primary tabular-nums">
-                  3 Languages
+                  5 Languages
                 </p>
                 <p className="text-[12px] font-medium text-light-on-surface-variant">
-                  Telugu, Hindi, English
+                  TE, HI, EN, GU &amp; Bhili
                 </p>
               </div>
               <div>
@@ -128,13 +128,13 @@ export const LandingPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-title text-[18px] font-semibold text-light-primary">
                   తెలుగు (Telugu)
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium">
+                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium shrink-0">
                   Voice + Text
                 </span>
               </div>
@@ -148,7 +148,7 @@ export const LandingPage: React.FC = () => {
                 <span className="font-title text-[18px] font-semibold text-light-primary">
                   हिन्दी (Hindi)
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium">
+                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium shrink-0">
                   Voice + Text
                 </span>
               </div>
@@ -162,7 +162,7 @@ export const LandingPage: React.FC = () => {
                 <span className="font-title text-[18px] font-semibold text-light-primary">
                   English (Simple)
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium">
+                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium shrink-0">
                   Voice + Text
                 </span>
               </div>
@@ -170,10 +170,38 @@ export const LandingPage: React.FC = () => {
                 “This scholarship gives ₹12,000 per year to eligible students. Submit your income certificate before 31 Jan 2026.”
               </p>
             </div>
+
+            <div className="bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-title text-[18px] font-semibold text-light-primary">
+                  ગુજરાતી (Gujarati)
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container text-[12px] font-medium shrink-0">
+                  Voice + Text
+                </span>
+              </div>
+              <p className="text-[14px] leading-[22px] text-light-on-surface-variant">
+                “આ શિષ્યવૃત્તિ યોજના હેઠળ પાત્ર વિદ્યાર્થીઓને દર વર્ષે ₹12,000 ની સહાય મળશે. છેલ્લી તારીખ 31 જાન્યુઆરી 2026 છે.”
+              </p>
+            </div>
+
+            <div className="bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-title text-[18px] font-semibold text-light-primary">
+                  भीली / ભીલી (Bhili)
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container text-[12px] font-medium shrink-0">
+                  Experimental · Text
+                </span>
+              </div>
+              <p className="text-[14px] leading-[22px] text-light-on-surface-variant">
+                Text-first tribal community support with verified glossary guidance. Native voice narration is not yet available.
+              </p>
+            </div>
           </div>
 
           <p className="mt-5 text-[12px] text-light-on-surface-variant">
-            Transparency note: Gondi and Lambadi currently offer experimental text/glossary assistance only — native voice playback is not yet available.
+            Transparency note: Telugu, Hindi, English, and Gujarati support verified natural voice narration. Bhili, Gondi, and Lambadi currently offer experimental text/glossary assistance only — native voice playback is not yet available.
           </p>
         </div>
       </section>
@@ -284,7 +312,7 @@ export const LandingPage: React.FC = () => {
                 2. Read or listen in your language
               </h3>
               <p className="text-[14px] leading-[22px] text-light-on-surface-variant">
-                Get an instant summary, key deadlines, and natural voice narration in Telugu, Hindi, or English.
+                Get an instant summary, key deadlines, and natural voice narration in Telugu, Hindi, English, or Gujarati (plus experimental Bhili text support).
               </p>
             </div>
             <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col gap-3">
